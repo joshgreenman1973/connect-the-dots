@@ -46,7 +46,7 @@ const FACT={
   a:{say:()=>'by this artist',word:(w,t)=>t.a,hit:(w,t)=>w.ai&&t.ai===w.ai},
   y:{say:w=>'from '+Math.abs(w.yr[0])+(w.yr[0]<0?' BCE':''),word:(w,t)=>String(w.yr[0]),hit:(w,t)=>w.yr&&t.yr&&w.yr[0]>0&&w.yr[0]===w.yr[1]&&t.yr[0]===w.yr[0]&&t.yr[1]===w.yr[0]},
   d:{say:()=>'from around the same time',word:()=>'around the same time',hit:(w,t)=>w.yr&&t.yr&&t.yr[1]-t.yr[0]<=Math.max(20,w.yr[1]-w.yr[0])&&Math.abs(mid(w)-mid(t))<=Math.max(5,(w.yr[1]-w.yr[0])/2)},
-  h:{say:w=>'from '+w.po,word:w=>w.po,hit:(w,t)=>w.po&&t.po===w.po},
+  h:{say:w=>'from '+(/^(United|Netherlands|Northern Netherlands|Roman Empire|Democratic Rep|Republic|Pueblo of|District|Deccan|Meuse|Rhine|Southwest$|Peruvian|Eastern Med|Lambayeque)/.test(w.po)?'the ':'')+w.po,word:w=>w.po,hit:(w,t)=>w.po&&t.po===w.po},
   e:{say:()=>'from a century earlier',word:()=>'a century earlier',hit:(w,t)=>exact(w)&&exact(t)&&Math.abs(mid(w)-100-mid(t))<=6},
   l:{say:()=>'from a century later',word:()=>'a century later',hit:(w,t)=>exact(w)&&exact(t)&&Math.abs(mid(w)+100-mid(t))<=6},
   g:{say:()=>'from the same donor',word:w=>w.dn,hit:(w,t)=>w.dn&&t.dn===w.dn}};
