@@ -14,28 +14,32 @@
 <link rel="preconnect" href="https://www.artic.edu">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header>
   <h1>Match Cut</h1>
-  <p class="dek">Pick a detail. Cut to its match in another work of art.</p>
+  <p class="dek">Pick a detail, a pose or a patch of paint. Cut to its match.</p>
   <nav><button id="run" aria-pressed="false">Let it run</button><button id="rand">Start somewhere else</button><button id="about">How it works</button></nav>
 </header>
 <main>
-  <div id="stage" aria-live="off"><div id="work"><img id="img" alt=""><div id="spots"></div></div><p id="cutword" aria-hidden="true"></p></div>
+  <div id="stage" aria-live="off"><div id="work"><img id="img" alt=""><svg id="limbs" aria-hidden="true"></svg><div id="spots"></div><div id="loupe"></div></div><p id="cutword" aria-hidden="true"></p></div>
   <section id="under">
-    <div id="label"><h2 id="title"></h2><p id="by"></p></div>
-    <p id="follow"></p>
+    <div id="label"><h2><span id="title"></span><span id="date"></span></h2><p id="by"></p><p id="made"></p><button id="more">More about this work</button></div>
+    <div id="follow"></div>
   </section>
 </main>
 <footer id="trail" aria-label="Your trail so far"></footer>
 <p id="status" class="sr" role="status"></p>
+<dialog id="facts">
+  <button class="x" id="fclose">Close</button>
+  <div id="factbody"></div>
+</dialog>
 <dialog id="how">
   <button class="x" id="close">Close</button>
   <h2>How it works</h2>
   <div id="howtext"></div>
 </dialog>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

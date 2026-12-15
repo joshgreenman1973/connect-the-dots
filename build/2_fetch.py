@@ -2,7 +2,10 @@
 import json,os,time,requests
 B=os.path.expanduser('~/.vital-city/match-cut'); s=requests.Session(); s.headers['User-Agent']='match-cut-art-project/1.0'
 bad=0
+# works the server already refused once are left alone
+skip={l.split()[0] for f in('fetch1.log',) if os.path.exists(B+'/'+f) for l in open(B+'/'+f) if len(l.split())==2}
 for i,w in enumerate(json.load(open(B+'/works.json'))):
+    if str(w['id']) in skip: continue
     p=f"{B}/img/{w['id']}.jpg"
     if os.path.exists(p): continue
     try:

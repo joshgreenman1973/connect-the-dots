@@ -8,26 +8,26 @@ IDEAS={'leisure':'leisure','death':'death,mummies,funerary art','love':'love','w
 def artist(w):
     a=w['artist_title'] or (w['artist_display'] or '').split('\n')[0]; return a or (w['place_of_origin'] or 'Artist unknown')
 X=collections.defaultdict(list); n=collections.Counter()
-order=sorted(range(len(c)),key=lambda i:-(c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
+order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
 for i in order:
     x=c[i]; k=x['k']
-    if json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=3 or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=9): continue
-    n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i))
+    if json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=3 or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=10): continue
+    n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who')))
 for k,w in W.items():
     if k not in D: continue
     T={t.lower() for t in (w['subject_titles'] or [])}; h=[i for i,t in IDEAS.items() if T&set(t.split(','))]
     for i in h[:4]: X[k].append(dict(l=i,q=None))
 cnt=collections.defaultdict(set)
 for k,v in X.items(): [cnt[(y['l'],y['q'] is None)].add(k) for y in v]
-for k in list(X): X[k]=[y for y in X[k] if len(cnt[(y['l'],y['q'] is None)])>=4]
+for k in list(X): X[k]=[y for y in X[k] if len(cnt[(y['l'],y['q'] is None)])>=(3 if y.get('who') else 4)]
 X={k:v for k,v in X.items() if v}; ex={k:len({y['l'] for y in v}) for k,v in X.items()}
 # a work with a single exit would trap people in one subject
-X={k:v for k,v in X.items() if ex[k]>=2 or v[0]['q'] is not None}
+
 use=collections.Counter(); by=collections.defaultdict(list)
 for k,v in X.items():
     for j,y in enumerate(v): by[(y['l'],y['q'] is None)].append((k,j,y['q']))
 yr=lambda k:W[k]['date_start'] if W[k]['date_start'] is not None else 1800
-def far(a,b): return .05*(W[a]['dept']!=W[b]['dept'])+.05*(abs(yr(a)-yr(b))>=100)+.03*(W[a]['typ']!=W[b]['typ'])+.05*min(ex[b],4)-.025*use[b]-(1 if artist(W[a])==artist(W[b]) and W[a]['artist_title'] else 0)
+def far(a,b): return .05*(W[a]['dept']!=W[b]['dept'])+.05*(abs(yr(a)-yr(b))>=100)+.03*(W[a]['typ']!=W[b]['typ'])+.07*min(ex[b],4)-.12*(ex[b]==1)-.025*use[b]-(1 if artist(W[a])==artist(W[b]) and W[a]['artist_title'] else 0)
 out={}
 for k in random.sample(sorted(X),len(X)):
     for y in X[k]:
@@ -45,14 +45,15 @@ for k,v in X.items():
     o=[]
     for y in v:
         e={'l':y['l'],'to':y['to']}
+        if y.get('who'): e['w']=1
         if y['q'] is not None: b=c[y['q']]['b']; e['b']=[round(b[0]/d['w'],4),round(b[1]/d['h'],4),round((b[2]-b[0])/d['w'],4),round((b[3]-b[1])/d['h'],4)]
         o.append(e)
     r=dict(t=re.sub('<[^>]+>','',w['title']),a=artist(w),d=re.sub(r'^n\.?d\.?$','',w['date_display'] or ''),m=m if len(m)<48 else '',i=w['image_id'],w=d['w'],h=d['h'],x=o)
     if w['alt']: r['alt']=w['alt']
     if w['is_boosted'] and ex[k]>=4: r['s']=1
     out[k]=r
-nd=sum(1 for v in X.values() for y in v if y['q'] is not None); labels=sorted({y['l'] for v in X.values() for y in v if y['q'] is not None}); ideas={y['l'] for v in X.values() for y in v if y['q'] is None}
-how=open(B+'/build/how.html').read().format(works=f'{len(out):,}',details=f'{nd:,}',labels=len(labels),ideas=len(ideas),looked=f'{len(D):,}')
+nd=sum(1 for v in X.values() for y in v if y['q'] is not None); who={y['l'] for v in X.values() for y in v if y.get('who')}; npeople=sum(1 for v in X.values() for y in v if y.get('who')); nd-=npeople; labels=sorted({y['l'] for v in X.values() for y in v if y['q'] is not None}-who); ideas={y['l'] for v in X.values() for y in v if y['q'] is None}
+how=open(B+'/build/how.html').read().format(works=f'{len(out):,}',details=f'{nd:,}',labels=len(labels),ideas=len(ideas),people=f'{npeople:,}',looked=f'{len(D):,}')
 json.dump({'works':out,'how':how},open(B+'/site/data.json','w'),ensure_ascii=False,separators=(',',':'))
 into=collections.Counter(str(t[0]) for v in X.values() for y in v for t in y['to'])
-print(len(out),'works',nd,'details',len(labels),'labels',len(ideas),'ideas; starts',sum('s' in r for r in out.values()),'; never reached',sum(k not in into for k in out),'; most reached',into.most_common(3),'; single exit',sum(ex[k]==1 for k in out)); print(os.path.getsize(B+'/site/data.json')//1024,'KB'); print({l:len(cnt[(l,False)]) for l in labels}); print({l:len(cnt[(l,True)]) for l in ideas})
+print(len(out),'works',nd,'details',len(labels),'labels',len(ideas),'ideas; starts',sum('s' in r for r in out.values()),'; never reached',sum(k not in into for k in out),'; most reached',into.most_common(3),'; single exit',sum(ex[k]==1 for k in out)); print(os.path.getsize(B+'/site/data.json')//1024,'KB'); print(len(who),{l:len(cnt[(l,False)]) for l in who}); print({l:len(cnt[(l,True)]) for l in ideas})

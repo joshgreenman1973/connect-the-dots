@@ -36,5 +36,11 @@ def run(items,fn,name):
         if i%1600==0: print(name,i,len(items),flush=True)
     return np.vstack(out)
 if __name__=='__main__':
-    S=run(c,lambda q:ten(sm.get_image_features(**sp(images=q,return_tensors='pt').to(dev))),'siglip')
-    np.savez(B+'/emb.npz',S=S); json.dump(c,open(B+'/crops.json','w'))
+    key=lambda x:(x['k'],x['l'],tuple(x['b'])); old={}
+    if os.path.exists(B+'/crops.json'):
+        O=json.load(open(B+'/crops.json')); Z=np.load(B+'/emb.npz')['S']
+        if len(O)==len(Z): old={key(x):z for x,z in zip(O,Z)}
+    new=[x for x in c if key(x) not in old]; print('new crops',len(new),flush=True)
+    if new:
+        S=run(new,lambda q:ten(sm.get_image_features(**sp(images=q,return_tensors='pt').to(dev))),'siglip'); old.update({key(x):z for x,z in zip(new,S)})
+    np.savez(B+'/emb.npz',S=np.stack([old[key(x)] for x in c])); json.dump(c,open(B+'/crops.json','w'))
