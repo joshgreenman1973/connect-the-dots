@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Match Cut</title>
+<meta name="description" content="Pick a detail in a work of art and cut to the same thing in another one. Built from the Art Institute of Chicago’s open collection.">
+<meta property="og:title" content="Match Cut">
+<meta property="og:description" content="Pick a detail in a work of art and cut to the same thing in another one.">
+<meta property="og:image" content="https://joshgreenman1973.github.io/match-cut/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111311">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffc61a' d='M4 4h11v24H4z'/%3E%3Cpath fill='%23f3f1ea' d='M17 4h11v24H17z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.artic.edu">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&display=swap">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<header>
+  <h1>Match Cut</h1>
+  <p class="dek">Pick a detail. Cut to its match in another work of art.</p>
+  <nav><button id="run" aria-pressed="false">Let it run</button><button id="rand">Start somewhere else</button><button id="about">How it works</button></nav>
+</header>
+<main>
+  <div id="stage" aria-live="off"><div id="work"><img id="img" alt=""><div id="spots"></div></div><p id="cutword" aria-hidden="true"></p></div>
+  <section id="under">
+    <div id="label"><h2 id="title"></h2><p id="by"></p></div>
+    <p id="follow"></p>
+  </section>
+</main>
+<footer id="trail" aria-label="Your trail so far"></footer>
+<p id="status" class="sr" role="status"></p>
+<dialog id="how">
+  <button class="x" id="close">Close</button>
+  <h2>How it works</h2>
+  <div id="howtext"></div>
+</dialog>
+<script src="app.js?v=4"></script>
+</body>
+</html>

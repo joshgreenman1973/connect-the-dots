@@ -1,0 +1,58 @@
+"""Choose where every detail and every idea leads, and write the site's data file."""
+import json,os,collections,random,re,numpy as np
+B=os.path.expanduser('~/.vital-city/match-cut'); random.seed(7)
+W={str(w['id']):w for w in json.load(open(B+'/works.json'))}; D=json.load(open(B+'/det.json'))
+c=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); V=E['V']; S=E['S']
+bad={json.dumps(x) for x in json.load(open(B+'/build/rejects.json'))}   # details struck by eye: [work, word, box]
+IDEAS={'leisure':'leisure','death':'death,mummies,funerary art','love':'love','war':'war,battles,battle','violence':'violence','music':'music,musicians','dance':'dancers,dance,ballet','work':'work,labor','eating':'dining,feast','drinking':'drinking','wealth':'wealth,luxury','prayer':'prayer,praying','motherhood':'mother,mothers,mother and child','fatherhood':'fathers,father','mourning':'mourning','beauty':'beauty','night':'night,night scenes','sleep':'sleep,sleeping','reading':'reading','writing':'writing','winter':'winter,snow','summer':'summer','storms':'storms,storm','travel':'travel','ritual':'ritual,rituals,offering','sacrifice':'sacrifice','ruins':'ruins','hunting':'hunting,hunter','fishing':'fishing,fisherman','reflections':'reflections','youth':'youth','poetry':'poetry','light':'light','farm life':'farm,farm life,agriculture','city life':'urban life','the supernatural':'supernatural,super/natural,mysteries/fantasies,monsters','bathing':'bathers,bathing','royalty':'king,kings,royalty,royal,queens','theater':'performance,performers,actors (performing artists),theater','marriage':'marriages/weddings','self-portraiture':'self-portraits','poverty':'poverty','sewing':'sewing'}
+def artist(w):
+    a=w['artist_title'] or (w['artist_display'] or '').split('\n')[0]; return a or (w['place_of_origin'] or 'Artist unknown')
+X=collections.defaultdict(list); n=collections.Counter()
+order=sorted(range(len(c)),key=lambda i:-(c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
+for i in order:
+    x=c[i]; k=x['k']
+    if json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=3 or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=9): continue
+    n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i))
+for k,w in W.items():
+    if k not in D: continue
+    T={t.lower() for t in (w['subject_titles'] or [])}; h=[i for i,t in IDEAS.items() if T&set(t.split(','))]
+    for i in h[:4]: X[k].append(dict(l=i,q=None))
+cnt=collections.defaultdict(set)
+for k,v in X.items(): [cnt[(y['l'],y['q'] is None)].add(k) for y in v]
+for k in list(X): X[k]=[y for y in X[k] if len(cnt[(y['l'],y['q'] is None)])>=4]
+X={k:v for k,v in X.items() if v}; ex={k:len({y['l'] for y in v}) for k,v in X.items()}
+# a work with a single exit would trap people in one subject
+X={k:v for k,v in X.items() if ex[k]>=2 or v[0]['q'] is not None}
+use=collections.Counter(); by=collections.defaultdict(list)
+for k,v in X.items():
+    for j,y in enumerate(v): by[(y['l'],y['q'] is None)].append((k,j,y['q']))
+yr=lambda k:W[k]['date_start'] if W[k]['date_start'] is not None else 1800
+def far(a,b): return .05*(W[a]['dept']!=W[b]['dept'])+.05*(abs(yr(a)-yr(b))>=100)+.03*(W[a]['typ']!=W[b]['typ'])+.05*min(ex[b],4)-.025*use[b]-(1 if artist(W[a])==artist(W[b]) and W[a]['artist_title'] else 0)
+out={}
+for k in random.sample(sorted(X),len(X)):
+    for y in X[k]:
+        P=[p for p in by[(y['l'],y['q'] is None)] if p[0]!=k]
+        sc=[(( .6*float(V[y['q']]@V[q])+.4*float(S[y['q']]@S[q]) if q is not None else random.random()*.25)+far(k,a),a,j) for a,j,q in P]
+        sc=[z for z in sc if y['q'] is None or z[0]<1.2]; sc.sort(reverse=True); to=[];g=set()
+        for s,a,j in sc:
+            if a in g: continue
+            g.add(a); to.append([int(a),j]); 
+            if len(to)==4: break
+        y['to']=to
+        for r,(a,_) in enumerate(to[:2]): use[str(a)]+=1-.5*r
+for k,v in X.items():
+    w=W[k]; d=D[k]; m=(w['medium_display'] or '').split(';')[0].split('\n')[0]; m=m[:1].lower()+m[1:]
+    o=[]
+    for y in v:
+        e={'l':y['l'],'to':y['to']}
+        if y['q'] is not None: b=c[y['q']]['b']; e['b']=[round(b[0]/d['w'],4),round(b[1]/d['h'],4),round((b[2]-b[0])/d['w'],4),round((b[3]-b[1])/d['h'],4)]
+        o.append(e)
+    r=dict(t=re.sub('<[^>]+>','',w['title']),a=artist(w),d=re.sub(r'^n\.?d\.?$','',w['date_display'] or ''),m=m if len(m)<48 else '',i=w['image_id'],w=d['w'],h=d['h'],x=o)
+    if w['alt']: r['alt']=w['alt']
+    if w['is_boosted'] and ex[k]>=4: r['s']=1
+    out[k]=r
+nd=sum(1 for v in X.values() for y in v if y['q'] is not None); labels=sorted({y['l'] for v in X.values() for y in v if y['q'] is not None}); ideas={y['l'] for v in X.values() for y in v if y['q'] is None}
+how=open(B+'/build/how.html').read().format(works=f'{len(out):,}',details=f'{nd:,}',labels=len(labels),ideas=len(ideas),looked=f'{len(D):,}')
+json.dump({'works':out,'how':how},open(B+'/site/data.json','w'),ensure_ascii=False,separators=(',',':'))
+into=collections.Counter(str(t[0]) for v in X.values() for y in v for t in y['to'])
+print(len(out),'works',nd,'details',len(labels),'labels',len(ideas),'ideas; starts',sum('s' in r for r in out.values()),'; never reached',sum(k not in into for k in out),'; most reached',into.most_common(3),'; single exit',sum(ex[k]==1 for k in out)); print(os.path.getsize(B+'/site/data.json')//1024,'KB'); print({l:len(cnt[(l,False)]) for l in labels}); print({l:len(cnt[(l,True)]) for l in ideas})
