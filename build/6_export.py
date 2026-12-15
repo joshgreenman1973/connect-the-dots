@@ -15,10 +15,10 @@ IDEAS={'leisure':'leisure','death':'death,mummies,funerary art','love':'love','w
 def artist(w):
     a=w['artist_title'] or (w['artist_display'] or '').split('\n')[0]; return a or (w['place_of_origin'] or 'Artist unknown')
 X=collections.defaultdict(list); n=collections.Counter()
-order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
+order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+.35*bool(c[i].get('th'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
 for i in order:
     x=c[i]; k=x['k']
-    if (x['l']=='face' and 'f' not in x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=10): continue
+    if (x['l']=='face' and 'f' not in x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=12): continue
     n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who')))
 for k,w in W.items():
     if k not in D: continue
