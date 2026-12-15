@@ -12,7 +12,7 @@
 
 **People.** Who is pictured comes only from the museum's titles, subject tags and alt text, searched for about 45 kinds of people (the patterns are in `build/roles.py`). Nothing is inferred from a face. The same detector then proposed one outline per person, 1,667 in all. Claude looked at every one, kept 694 and redrew 31 outlines by hand where the detector had picked the wrong figure. A missing label means nothing: the records don't name everyone. Some categories are broad. "A king or emperor" covers pharaohs and Mughal rulers, and includes the actor David Garrick as King Lear.
 
-**Choosing the match.** For each detail, every other detail with the same word is scored:
+**Choosing the match.** For each detail except faces, every other detail with the same word is scored:
 
     0.6 × DINOv2 similarity + 0.4 × SigLIP similarity
     + 0.05 if it is in a different department
@@ -24,6 +24,8 @@
     − 1 if it is by the same artist
 
 The top four are kept. The site uses the best one not already on your trail.
+
+**Faces.** A separate pass (`build/11_faces.py`) looks for faces with OpenCV's YuNet detector and adds masks, carvings and profiles that only OWLv2 found: 1,556 in all, of which Claude struck 57 by eye. Each is cropped with its hair and head covering, turned to black and white so paper color doesn't count, and compared with every other face by three models: DINOv2, SigLIP 2 and, at about a third of the weight, OpenCV's SFace. SFace was built for photographs and is less reliable on drawings. Faces turned at different angles are marked down. Likeness decides the match; century, department and how often a face has been used only break near-ties. Up to five faces per work are kept. This compares pictures of faces. It doesn't say who anyone is, or that two sitters are related.
 
 **Ideas.** These group the museum's own subject tags: "city life," for example, is its "urban life" tag. The grouping is in `build/6_export.py`. Matches are random among works sharing the tag, with the same adjustments for department, century and artist. Nothing visual goes into them.
 

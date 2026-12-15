@@ -4,6 +4,13 @@ B=os.path.expanduser('~/.vital-city/match-cut'); random.seed(7)
 W={str(w['id']):w for w in json.load(open(B+'/works.json'))}; D=json.load(open(B+'/det.json'))
 c=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); V=E['V']; S=E['S']
 bad={json.dumps(x) for x in json.load(open(B+'/build/rejects.json'))}   # details struck by eye: [work, word, box]
+# faces come from their own step (11), which looks harder for them and knows how to compare them
+if os.path.exists(B+'/faces.json'):
+    F=json.load(open(B+'/faces.json')); Z=np.load(B+'/faces.npz'); fb={json.dumps(x) for x in json.load(open(B+'/build/face_rejects.json'))}; N0=len(c)
+    c=c+[dict(k=f['k'],l='face',s=.5,b=f['b'],f=j) for j,f in enumerate(F) if json.dumps([f['k'],f['b']]) not in fb]
+    A=np.array([f['a'] or [np.nan]*4 for f in F],float); z=lambda M:(M-np.median(M))/M[np.triu_indices(len(M),1)].std()
+    gap=lambda i,s:np.minimum(3,np.abs(A[:,None,i]-A[None,:,i])/s)
+    LIKE=z(Z['V']@Z['V'].T)+z(Z['S']@Z['S'].T)+.35*z(Z['Q']@Z['Q'].T)-.4*np.nan_to_num(gap(0,.18)+.5*gap(1,.12)+.5*gap(2,.3),nan=1.5)
 IDEAS={'leisure':'leisure','death':'death,mummies,funerary art','love':'love','war':'war,battles,battle','violence':'violence','music':'music,musicians','dance':'dancers,dance,ballet','work':'work,labor','eating':'dining,feast','drinking':'drinking','wealth':'wealth,luxury','prayer':'prayer,praying','motherhood':'mother,mothers,mother and child','fatherhood':'fathers,father','mourning':'mourning','beauty':'beauty','night':'night,night scenes','sleep':'sleep,sleeping','reading':'reading','writing':'writing','winter':'winter,snow','summer':'summer','storms':'storms,storm','travel':'travel','ritual':'ritual,rituals,offering','sacrifice':'sacrifice','ruins':'ruins','hunting':'hunting,hunter','fishing':'fishing,fisherman','reflections':'reflections','youth':'youth','poetry':'poetry','light':'light','farm life':'farm,farm life,agriculture','city life':'urban life','the supernatural':'supernatural,super/natural,mysteries/fantasies,monsters','bathing':'bathers,bathing','royalty':'king,kings,royalty,royal,queens','theater':'performance,performers,actors (performing artists),theater','marriage':'marriages/weddings','self-portraiture':'self-portraits','poverty':'poverty','sewing':'sewing'}
 def artist(w):
     a=w['artist_title'] or (w['artist_display'] or '').split('\n')[0]; return a or (w['place_of_origin'] or 'Artist unknown')
@@ -11,7 +18,7 @@ X=collections.defaultdict(list); n=collections.Counter()
 order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
 for i in order:
     x=c[i]; k=x['k']
-    if json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=3 or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=10): continue
+    if (x['l']=='face' and 'f' not in x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=10): continue
     n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who')))
 for k,w in W.items():
     if k not in D: continue
@@ -32,14 +39,15 @@ out={}
 for k in random.sample(sorted(X),len(X)):
     for y in X[k]:
         P=[p for p in by[(y['l'],y['q'] is None)] if p[0]!=k]
-        sc=[(( .6*float(V[y['q']]@V[q])+.4*float(S[y['q']]@S[q]) if q is not None else random.random()*.25)+far(k,a),a,j) for a,j,q in P]
-        sc=[z for z in sc if y['q'] is None or z[0]<1.2]; sc.sort(reverse=True); to=[];g=set()
+        sc=[] if y['l']=='face' else [(( .6*float(V[y['q']]@V[q])+.4*float(S[y['q']]@S[q]) if q is not None else random.random()*.25)+far(k,a),a,j) for a,j,q in P]
+        if y['l']=='face': sc=[(float(LIKE[c[y['q']]['f'],c[q]['f']])+(.03*far(k,a) if far(k,a)>-.5 else -99)-.12*use[a],a,j) for a,j,q in P]   # likeness decides; variety only breaks ties
+        sc=[z for z in sc if y['q'] is None or y['l']=='face' or z[0]<1.2]; sc.sort(reverse=True); to=[];g=set()
         for s,a,j in sc:
             if a in g: continue
             g.add(a); to.append([int(a),j]); 
             if len(to)==4: break
         y['to']=to
-        for r,(a,_) in enumerate(to[:2]): use[str(a)]+=1-.5*r
+        for r,(a,_) in enumerate(to[:2]): use[str(a)]+=(.25 if y['l']=='face' else 1)*(1-.5*r)
 for k,v in X.items():
     w=W[k]; d=D[k]; m=(w['medium_display'] or '').split(';')[0].split('\n')[0]; m=m[:1].lower()+m[1:]
     o=[]
