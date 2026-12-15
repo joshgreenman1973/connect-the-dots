@@ -1,6 +1,6 @@
-# Match Cut
+# Connect the Dots
 
-Pick a detail in a work of art and cut to the same thing in another one. Built from the Art Institute of Chicago's open collection.
+Pick a detail in a work of art and jump to the same thing in another one. Built from the Art Institute of Chicago's open collection.
 
 Live: https://joshgreenman1973.github.io/match-cut/
 

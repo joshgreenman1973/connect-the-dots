@@ -1,4 +1,4 @@
-# How Match Cut was made
+# How Connect the Dots was made
 
 **Source.** The Art Institute of Chicago's [public data on Hugging Face](https://huggingface.co/datasets/art-institute-of-chicago/api-data), file `artworks.parquet`, downloaded Dec. 15, 2026. Titles, artists, dates and subject tags are the museum's and are offered under CC0. The longer texts under “More about this work” are the museum's own, offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and credited where they appear. Pictures load from the museum's own image server, as it prefers; only works the museum marks as public domain are included.
 
