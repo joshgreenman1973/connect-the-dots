@@ -67,6 +67,6 @@ for w in W.values():
     if 'p' in w: assert all(q['to'] for q in w['p'])
 J['order']=list(W); J['poses']=len(ok); J['squares']=sum(a*b for a,b in G.values())
 h=open(B+'/build/how2.html').read() if os.path.exists(B+'/build/how2.html') else ''
-J['how']=J['how'].replace('<!--more-->',h.format(poses=f"{len(ok):,}",squares=f"{J['squares']:,}"))
+J['how']=J['how'].replace('<!--more-->',h.format(poses=f"{len(ok):,}",squares=f"{J['squares']:,}",fine=f"{json.load(open(B+'/ncolor.json')):,}"))
 json.dump(J,open(B+'/site/data.json','w'),ensure_ascii=False,separators=(',',':'))
 print('usable poses',len(ok),'in',len(by),'works; notes',len(notes)); print({f:os.path.getsize(B+'/site/'+f)//1024 for f in('data.json','notes.json','paint.bin')})

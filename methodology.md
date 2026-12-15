@@ -27,7 +27,11 @@ The top four are kept. The site uses the best one not already on your trail.
 
 **Ideas.** These group the museum's own subject tags: "city life," for example, is its "urban life" tag. The grouping is in `build/6_export.py`. Matches are random among works sharing the tag, with the same adjustments for department, century and artist. Nothing visual goes into them.
 
-**Color and brushwork.** Every picture is cut into squares, 14 along its longer side. For each, the scripts record the average color (in CIELAB, where distance roughly tracks what the eye sees), how much the color varies, and 15 numbers describing texture. Those come from early layers of the VGG-16 vision model, run on a black-and-white, contrast-evened copy so that color plays no part. Color matching finds the nearest average color in a work by someone else; brushwork matching finds the nearest texture in the same kind of object. Both work from the museum's photographs, so lighting, varnish and camera count along with the paint.
+**Color.** `build/10_color.py` shrinks every picture to 64 squares along its longer side and packs them all into `color.jpg`. The page converts those squares to CIELAB, where distance roughly tracks what the eye sees, and finds the nearest color in a work by someone else. Near-ties go to a square that sits in a patch of that color.
+
+**Brushwork.** Every picture is also cut into larger squares, 14 along its longer side. For each, the scripts record 15 numbers describing texture. Those come from early layers of the VGG-16 vision model, run on a black-and-white, contrast-evened copy so that color plays no part, plus one for contrast. The site finds the nearest texture in the same kind of object.
+
+Color and brushwork both work from the museum's photographs, so lighting, varnish and camera count along with the paint.
 
 **Pose.** RT-DETR finds people and ViTPose marks 17 joints on each. Figures with too few visible joints are dropped. The rest are scaled to the same size and compared by the positions of their joints. Only pairs closer than a set distance are linked (`build/9_extras.py`). The models were trained on photographs and misread some painted and carved bodies.
 
