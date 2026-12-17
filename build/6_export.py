@@ -1,9 +1,17 @@
 """Choose where every detail and every idea leads, and write the site's data file."""
-import json,os,collections,random,re,numpy as np
+import json,os,sys,collections,random,re,numpy as np
 B=os.path.expanduser('~/.vital-city/match-cut'); random.seed(7)
 W={str(w['id']):w for w in json.load(open(B+'/works.json'))}; D=json.load(open(B+'/det.json'))
 c=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); V=E['V']; S=E['S']
 bad={json.dumps(x) for x in json.load(open(B+'/build/rejects.json'))}   # details struck by eye: [work, word, box]
+# then the corrections made while checking every box (names.py)
+sys.path.insert(0,B+'/build'); from names import NAMES,FIGURE,fix
+for t in {(l,i.split('@')[0]) for l,T in NAMES.items() for v in T.values() for i in v.split() if i!='*'}: assert any((x['l'],x['k'])==t for x in c),('nothing to correct',t)
+for x in c:
+    if json.dumps([x['k'],x['l'],x['b']]) in bad: x['no']=1
+    l=fix(x,D[x['k']]['w'],D[x['k']]['h'])
+    if l is None: x['no']=1
+    elif l!=x['l']: x['l']=l; x.update({'who':1} if l in FIGURE else {})
 # faces come from their own step (11), which looks harder for them and knows how to compare them
 if os.path.exists(B+'/faces.json'):
     F=json.load(open(B+'/faces.json')); Z=np.load(B+'/faces.npz'); fb={json.dumps(x) for x in json.load(open(B+'/build/face_rejects.json'))}; N0=len(c)
@@ -17,13 +25,13 @@ def artist(w):
     a=w['artist_title'] or (w['artist_display'] or '').split('\n')[0]; return a or (w['place_of_origin'] or 'Artist unknown')
 # where a picture has the specific thing, don't also offer the vaguer word for it
 VAGUE={'hat':'top hat,bowler hat,straw hat,plumed hat,bonnet,turban,helmet','bird':'dove,duck,swallow,crow,crane or heron,peacock,parrot,chicken,rooster','chicken':'rooster','flower':'rose,water lily or lotus,blossoming branch,bouquet','rose':'bouquet','chair':'armchair,park bench','sailboat':'tall ship','rowboat':'canoe','cart or wagon':'carriage','jug':'teapot,kettle','lantern':'streetlight','tower':'steeple','crown':'wreath','deer':'dead game','rabbit':'dead game'}
-has=collections.defaultdict(set); [has[x['k']].add(x['l']) for x in c if json.dumps([x['k'],x['l'],x['b']]) not in bad]
+has=collections.defaultdict(set); [has[x['k']].add(x['l']) for x in c if not x.get('no')]
 often=collections.Counter(l for v in has.values() for l in v); vague=lambda x:any(often[l]>=4 and l in has[x['k']] for l in VAGUE.get(x['l'],'').split(','))
 X=collections.defaultdict(list); n=collections.Counter()
 order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+5*bool(c[i].get('sy'))+.35*bool(c[i].get('th'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
 for i in order:
     x=c[i]; k=x['k']
-    if (x['l']=='face' and 'f' not in x) or vague(x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=12): continue
+    if (x['l']=='face' and 'f' not in x) or vague(x) or x.get('no') or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=12): continue
     n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who'),sy=x.get('sy')))
 for k,w in W.items():
     if k not in D: continue

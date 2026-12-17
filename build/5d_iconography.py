@@ -2,17 +2,17 @@
 import json,os,sys,numpy as np,torch
 from PIL import Image
 from transformers import AutoModel,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); sys.path.insert(0,B+'/build'); from iconography import FIG,SYM
+B=os.path.expanduser('~/.vital-city/match-cut'); sys.path.insert(0,B+'/build'); from iconography import FIG,SYM,CONV
 D=json.load(open(B+'/det.json')); K=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); assert len(K)==len(E['V'])
 keep=[i for i,x in enumerate(K) if not x.get('ic')]; add=[]
-for T in (FIG,SYM):
+for T in (FIG,SYM,CONV):
     for l,rows in T.items():
         for r in rows.split(';'):
             k,*b=r.split(); b=[float(v)/100 for v in b]; assert len(b)==4 and b[0]<b[2]<=1 and b[1]<b[3]<=1,(l,r); w,h=D[k]['w'],D[k]['h']
             add.append(dict(k=k,l=l,s=.9,b=[round(b[0]*w),round(b[1]*h),round(b[2]*w),round(b[3]*h)],ic=1,**({'who':1} if T is FIG else {'sy':1})))
 def iou(a,b): i=max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1])); return i/((a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-i+1e-6)
 # a symbol replaces a plainer word for the same spot (a lamb for a sheep, a crown of thorns for a crown)
-PLAIN={'lamb':{'sheep'},'lily':{'flower','bouquet','rose'},'crown of thorns':{'crown','wreath','hat'},'sacred hand gesture':{'hand'},'dove':{'dove','bird'},'jar of ointment':{'vase','jug','glass'},'lotus throne':{'water lily or lotus'},'halo':{'hat'}}
+PLAIN={'lamb':{'sheep'},'lily':{'flower','bouquet','rose'},'crown of thorns':{'crown','wreath','hat'},'sacred hand gesture':{'hand'},'dove':{'dove','bird'},'jar of ointment':{'vase','jug','glass'},'lotus throne':{'water lily or lotus'},'halo':{'hat'},'swag of curtain':{'curtain'}}
 gone={i for i in keep for y in add if y['k']==K[i]['k'] and K[i]['l'] in PLAIN.get(y['l'],()) and iou(K[i]['b'],y['b'])>.2}; keep=[i for i in keep if i not in gone]
 ims=[]
 for x in add:

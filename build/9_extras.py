@@ -23,6 +23,16 @@ for r in R.to_dict('records'):
     cl=clean(r['cl'] or ''); m=re.search(r'(?:[Gg]ift of|[Bb]equest of|[Rr]estricted gift of) ([^;,(]+)',cl) or re.match(r'(?:The )?(.+? (?:Collection|Fund|Endowment))',cl)
     if m and len(m[1])<60: w['dn']=m[1].strip()
     w.pop('m',None)
+# works that belong together (sets.py) and the museum's own style tags, where the tag names a movement and the date fits it
+import sys; sys.path.insert(0,B+'/build'); from sets import SETS,VERSIONS
+for f,T in (('se',SETS),('vr',VERSIONS)):
+    for n,row in enumerate(T.split('\n')):
+        ids=row.split(); assert len(ids)>1 and all(i in W for i in ids),(f,row)
+        for i in ids: assert f not in W[i],(f,i,'in two groups'); W[i][f]=n
+MOVE={'Impressionism':(1860,1920),'Post-Impressionism':(1880,1912),'Realism':(1840,1900),'Pictorialism':(1885,1920),'Renaissance':(1400,1600),'Mannerism':(1520,1620),'Rococo':(1700,1790),'Neoclassicism':(1750,1830),'Folk Art':(1700,1900),'Barbizon School':(1830,1880)}
+for w in W.values():
+    m=MOVE.get(w.get('st'))
+    if m and w.get('yr') and m[0]<=w['yr'][0] and w['yr'][1]<=m[1]: w['mv']=w['st']
 json.dump(notes,open(B+'/site/notes.json','w'),ensure_ascii=False,separators=(',',':'))
 # poses
 P=[];O=json.load(open(B+'/pose.json')); BODY=list(range(5,17)); wt=np.array([.6,.6,1,1,1.3,1.3,.6,.6,1,1,1,1])
