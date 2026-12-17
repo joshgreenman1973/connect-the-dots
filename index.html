@@ -14,18 +14,18 @@
 <link rel="preconnect" href="https://www.artic.edu">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&display=swap">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <header>
   <h1>Connect the Dots</h1>
   <p class="dek">Pick a detail, a pose or a patch of paint. Jump to its match.</p>
-  <nav><button id="run" aria-pressed="false">Let it run</button><button id="rand">Start somewhere else</button><button id="about">How it works</button></nav>
+  <nav><button id="run" aria-pressed="false"><span class="lg">Let it run</span><span class="sm">Play</span></button><button id="rand"><span class="lg">Start somewhere else</span><span class="sm">Shuffle</span></button><button id="about"><span class="lg">How it works</span><span class="sm">About</span></button></nav>
 </header>
 <main>
   <div id="stage" aria-live="off"><div id="work"><img id="img" alt=""><svg id="limbs" aria-hidden="true"></svg><div id="spots"></div><div id="loupe"></div></div><p id="cutword" aria-hidden="true"></p></div>
   <section id="under">
-    <div id="label"><h2><span id="title"></span><span id="date"></span></h2><p id="by"></p><p id="made"></p><button id="more">More about this work</button></div>
+    <div id="label"><h2><span id="title"></span><span id="date"></span></h2><p id="by"></p><p id="made"></p><button id="more"><span class="lg">More about this work</span><span class="sm">More</span></button></div>
     <div id="follow"></div>
   </section>
 </main>
@@ -40,6 +40,6 @@
   <h2>How it works</h2>
   <div id="howtext"></div>
 </dialog>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ function glide(from,to,ms,ease){const a=work.animate([{transform:from},{transfor
 /* a reference is a number (a named detail or idea), p3 (a figure), or c57 / b57 (a square, matched by color or brushwork) */
 const JOIN=[[5,6],[11,12],[5,11],[6,12],[5,7],[7,9],[6,8],[8,10],[11,13],[13,15],[12,14],[14,16]];
 let paint=null,order,paintReady=null,mode=null;
-const getPaint=()=>paintReady??=fetch('paint.bin?v=14').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{paint=new Uint8Array(b);let o=0;order=dataOrder.map(k=>{const w=W[k];w.o=o;o+=w.g[0]*w.g[1];return w});if(o*STEP!==paint.length)throw new Error('paint size')}).catch(e=>{paintReady=null;throw e});
+const getPaint=()=>paintReady??=fetch('paint.bin?v=15').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{paint=new Uint8Array(b);let o=0;order=dataOrder.map(k=>{const w=W[k];w.o=o;o+=w.g[0]*w.g[1];return w});if(o*STEP!==paint.length)throw new Error('paint size')}).catch(e=>{paintReady=null;throw e});
 const STEP=20;let dataOrder;
 const kind=w=>/Painting|Drawing/.test(w.y)?'paint':w.y==='Print'?'print':w.y==='Photograph'?'photo':'thing';
 const marks=w=>({paint:'brushwork',print:'line work',photo:'texture',thing:'surface'})[w.y==='Drawing and Watercolor'?'print':kind(w)];
@@ -24,7 +24,7 @@ function cell(w,i){const[c,r]=w.g;return[(i%c)/c,Math.floor(i/c)/r,1/c,1/r]}
 /* color.jpg holds a tiny copy of every picture, 64 squares along its long side. INK is the same thing in CIELAB plus how much each square differs from its neighbors. */
 const T=64,ACROSS=45,SW=T*ACROSS;let INK=null,RAW,inkReady=null;
 const half=x=>Math.max(1,Math.floor(x+.5)), fine=w=>w.c??=w.w>=w.h?[T,half(T*w.h/w.w)]:[half(T*w.w/w.h),T];
-const getInk=()=>inkReady??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='color.jpg?v=14'}).then(i=>{
+const getInk=()=>inkReady??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='color.jpg?v=15'}).then(i=>{
   dataOrder.forEach((k,n)=>W[k].k=n);const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);RAW=g.getImageData(0,0,c.width,c.height).data;
   const lin=Float32Array.from({length:256},(_,v)=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),cb=Float32Array.from({length:4097},(_,v)=>{v/=4096;return v>.008856?Math.cbrt(v):7.787*v+16/116}),P=new Float32Array(RAW.length);
   for(let q=0;q<RAW.length;q+=4){const R=lin[RAW[q]],G=lin[RAW[q+1]],B=lin[RAW[q+2]],x=cb[Math.min(4096,(.4124*R+.3576*G+.1805*B)/.9505*4096|0)],y=cb[Math.min(4096,(.2126*R+.7152*G+.0722*B)*4096|0)],z=cb[Math.min(4096,(.0193*R+.1192*G+.9505*B)/1.089*4096|0)];P[q]=116*y-16;P[q+1]=500*(x-y);P[q+2]=200*(y-z)}
@@ -75,7 +75,7 @@ const rich=t=>Math.min(3,new Set(t.x.map(d=>d.l)).size+(t.p?1:0));
 function target(w,n){const key=w.id+'.'+n;if(pending[key])return pending[key];if(FACT[n]){const A=also(w,n);if(!A.length)return;const U=A.filter(t=>!seen.has(t.id)),R=(U.length?U:A).sort((a,b)=>rich(b)-rich(a)||Math.random()-.5),C=R.slice(0,Math.max(6,R.length>>1));return pending[key]=[C[Math.floor(Math.random()*C.length)].id,n]}if(/^[cb]\d/.test(n))return pending[key]=(n[0]==='c'?sameColor:nearest)(w,n);const to=det(w,n).to.map(([a,b])=>[a,n[0]==='p'?'p'+b:b]);return pending[key]=to.find(([id])=>!seen.has(id))||to[Math.floor(Math.random()*to.length)]}
 
 function show(w){
-  cur=w;still=true;frame(w);work.style.transform=open(w);img.src=url(w,843);img.alt=w.alt||w.t;
+  cur=w;still=true;img.src=url(w,843);img.alt=w.alt||w.t;
   load(w,1686).then(u=>{if(cur===w)img.src=u}).catch(()=>{});
   setMode(null);limbs(null);spots.textContent='';
   w.x.map((d,n)=>[d,n]).filter(([d])=>d.b).sort((a,b)=>b[0].b[2]*b[0].b[3]-a[0].b[2]*a[0].b[3]).forEach(([d,n])=>{
@@ -87,24 +87,24 @@ function show(w){
     e.onpointerenter=e.onpointermove=()=>light('p'+n,true);e.onpointerleave=()=>light('p'+n,false);e.onclick=()=>{stop();follow('p'+n)};spots.append(e)});
   const a=document.createElement('a');a.href='https://www.artic.edu/artworks/'+w.id;a.target='_blank';a.rel='noopener';a.textContent=w.t;$('title').replaceChildren(a);
   $('date').textContent=w.d?', '+w.d:'';$('by').textContent=w.ad;$('made').textContent=[w.md,w.dm].filter(Boolean).join('. ');
-  sentence(w)}
+  sentence(w);$('under').scrollTop=0;frame(w);work.style.transform=open(w)}                /* size the picture last: the words below decide how much room it has */
 function sentence(w){const f=$('follow');f.textContent='';
-  const line=(lead,items)=>{if(!items.length)return;const p=document.createElement('p');p.append(lead);items.forEach((b,i)=>p.append(b,i===items.length-1?'.':i===items.length-2?' or ':', '));f.append(p)};
+  const line=(lead,items,c)=>{if(!items.length)return;const p=document.createElement('p');p.className=c||'row';p.append(lead);items.forEach((b,i)=>{const s=document.createElement('span'),n=items.length-1-i;s.className='item';s.append(b,n>1?',':n?'':'.');p.append(s,n===1?' or ':n?' ':'')});f.append(p)};
   const word=(t,l,n)=>{const b=document.createElement('button');b.textContent=t;b.dataset.l=l;b.onpointerenter=b.onpointermove=b.onfocus=()=>light(n(),true);b.onpointerleave=b.onblur=()=>light(n(),false);b.onclick=()=>{stop();follow(n())};return b};
   const names=idea=>[...new Set(w.x.filter(d=>!d.b===idea).map(d=>d.l))],pick=(l,idea)=>()=>{const m=(d,n)=>d.l===l&&!d.b===idea,p=w.x.findIndex((d,n)=>m(d)&&!trail.some(t=>t.id===w.id&&t.out===n));return p<0?w.x.findIndex(m):p};
-  line('Follow ',names(false).map(l=>word(w.x.find(d=>d.l===l).w?l:'the '+l,l,pick(l,false))));
+  line('Follow ',names(false).map(l=>word(w.x.find(d=>d.l===l).w?l:'the '+l,l,pick(l,false))),'all');
   const m=[];
   if(w.p?.length===1)m.push(word('the pose','pose',()=>'p0'));
   else if(w.p){const b=document.createElement('button');b.textContent='a pose';b.dataset.mode='pose';b.onclick=()=>{stop();setMode(mode==='pose'?null:'pose')};m.push(b)}
   for(const[k,t]of[['c','the color'],['b','the '+marks(w)]]){const b=document.createElement('button');b.textContent=t;b.dataset.mode=k;b.onpointerenter=()=>ready(k).catch(()=>{});b.onclick=()=>{stop();setMode(mode===k?null:k)};m.push(b)}
-  line('Match ',m);
+  line('Match ',m,'row match');
   line('Jump to an idea: ',names(true).map(l=>word(l,l,pick(l,true))));
   line('See another work ',ways(w).map(f=>word(FACT[f].say(w),f,()=>f)))}
 const ready=m=>m==='c'?getInk():getPaint();
 function setMode(m){mode=m;body.classList.toggle('paint',m==='c'||m==='b');body.classList.toggle('posing',m==='pose');$('loupe').classList.remove('on');limbs(m==='pose'?cur.p:null);
   document.querySelectorAll('#follow [data-mode]').forEach(b=>{b.classList.toggle('on',b.dataset.mode===m);b.setAttribute('aria-pressed',b.dataset.mode===m)});
   const old=$('tip');old?.remove();if(!m)return;
-  const p=document.createElement('p');p.id='tip';p.textContent=m==='pose'?'Now click one of the figures in the picture.':m==='c'?'Now click any spot in the picture to match that exact color.':`Now click any spot in the picture to match its ${marks(cur)}.`;$('follow').append(p);
+  const p=document.createElement('p');p.id='tip';const tap=matchMedia('(pointer:coarse)').matches?'tap':'click';p.textContent=m==='pose'?`Now ${tap} one of the figures in the picture.`:m==='c'?`Now ${tap} any spot in the picture to match that exact color.`:`Now ${tap} any spot in the picture to match its ${marks(cur)}.`;$('follow').append(p);const x=document.createElement('button');x.className='sm';x.textContent='Cancel';x.onclick=()=>setMode(null);p.append(' ',x);
   if(m!=='pose')ready(m).catch(()=>{p.textContent='The color data did not load. Try again.'})}
 function limbs(list){const v=$('limbs');v.classList.toggle('on',!!list);if(!list)return;v.setAttribute('viewBox','0 0 1 1');v.setAttribute('preserveAspectRatio','none');
   const path=list.map(({k})=>{const mid=(a,b)=>a&&b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:0,neck=mid(k[5],k[6]),head=k[0]||mid(k[3],k[4]);return JOIN.map(([a,b])=>[k[a],k[b]]).concat([[neck,head]]).filter(([a,b])=>a&&b).map(([a,b])=>`M${a}L${b}`).join('')}).join('');
@@ -138,7 +138,7 @@ async function follow(n){
 function thumb(w,b){if(!b){const q=.8*Math.min(1,w.h/w.w),p=.8*Math.min(1,w.w/w.h);b=[.5-q/2,.5-p/2,q,p]}const i=document.createElement('i'),r=w.w/w.h,px=innerWidth>820?58:50,s=Math.max(b[2]*r,b[3])*1.1,H=px/s,Wd=H*r;
   i.style.backgroundImage=`url(${url(w,843)})`;i.style.backgroundSize=`${Wd}px ${H}px`;i.style.backgroundPosition=`${px/2-(b[0]+b[2]/2)*Wd}px ${px/2-(b[1]+b[3]/2)*H}px`;return i}
 function drawTrail(){const T=$('trail');T.textContent='';
-  if(trail.length<2){const p=document.createElement('p');p.className='empty';p.textContent='Each connection you make is kept here as a pair.';T.append(p);return}
+  if(trail.length<2){const p=document.createElement('p');p.className='empty';p.innerHTML='<span class="lg">Each connection you make is kept here as a pair.</span><span class="sm">Pick a detail, a pose or a patch of paint and jump to its match. Your trail builds here.</span>';T.append(p);return}
   for(let j=1;j<trail.length;j++){const a=W[trail[j-1].id],b=W[trail[j].id],da=det(a,trail[j-1].out),db=det(b,trail[j].in),s=document.createElement('button');
     s.className='step'+(j===trail.length-1?' here':'');s.title=`${da.l[0].toUpperCase()+da.l.slice(1)}: ${a.t}, then ${b.t}`;s.setAttribute('aria-label','Go back to '+b.t);
     s.append(thumb(a,da.b),thumb(b,db.b));s.onclick=()=>{if(busy||j===trail.length-1)return;stop();trail=trail.slice(0,j+1);trail[j].out=null;show(b);hint();drawTrail();save()};T.append(s)}
@@ -152,7 +152,8 @@ function restore(){try{const t=location.hash.slice(1).split('~').map(s=>{const[a
 
 /* autoplay picks from the most colorful tenth of the picture, not a gray corner */
 function vivid(w){const[c,r]=fine(w),C=[...Array(c*r).keys()].map(i=>{const q=dot(w,i);return[Math.hypot(INK[q+1],INK[q+2]),i]}).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(3,c*r/10|0));return C[Math.floor(Math.random()*C.length)][1]}
-function stop(){clearTimeout(auto);auto=null;$('run').setAttribute('aria-pressed','false');$('run').textContent='Let it run'}
+const RUN=$('run').innerHTML;
+function stop(){clearTimeout(auto);auto=null;$('run').setAttribute('aria-pressed','false');$('run').innerHTML=RUN}
 async function go(){if(!auto)return;if(!busy&&!document.hidden){const last=trail.length>1?det(cur,trail[trail.length-1].in).l:null,o=[...new Set(cur.x.map(d=>d.l))].filter(l=>l!==last).map(l=>cur.x.findIndex(d=>d.l===l));
     if(cur.p&&last!=='pose')o.push('p'+Math.floor(Math.random()*cur.p.length));
     if(!o.length||Math.random()<.12)try{await getInk();o.splice(0,99,'c'+vivid(cur))}catch{}
@@ -167,6 +168,6 @@ let notes;
 $('more').onclick=async()=>{stop();const w=cur,B=$('factbody');B.textContent='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};B.append(el('h2',w.t));const dl=document.createElement('dl');
   for(const[k,v]of[['Date',w.d],['Artist',w.ad],['Place',w.po],['Medium',w.md],['Size',w.dm],['Style',w.st],['Department',w.dp],['Where',w.gt?w.gt+', as of Dec. 15, 2026':''],['Credit',w.cl],['Number',w.rn]])if(v)dl.append(el('dt',k),el('dd',v));
   B.append(dl);const box=document.createElement('div');B.append(box);const a=el('a','See it at the museum');a.href='https://www.artic.edu/artworks/'+w.id;a.target='_blank';a.rel='noopener';const p=el('p','');p.append(a);B.append(p);$('facts').showModal();$('facts').scrollTop=0;
-  try{notes??=await fetch('notes.json?v=14').then(r=>r.json());if(notes[w.id]&&cur===w){box.replaceChildren(...notes[w.id].map(t=>el('p',t)));const c=el('p','Text by the Art Institute of Chicago, licensed under ');c.className='src';const l=el('a','CC BY 4.0');l.href='https://creativecommons.org/licenses/by/4.0/';c.append(l,'.');box.append(c)}}catch{notes=undefined}};
+  try{notes??=await fetch('notes.json?v=15').then(r=>r.json());if(notes[w.id]&&cur===w){box.replaceChildren(...notes[w.id].map(t=>el('p',t)));const c=el('p','Text by the Art Institute of Chicago, licensed under ');c.className='src';const l=el('a','CC BY 4.0');l.href='https://creativecommons.org/licenses/by/4.0/';c.append(l,'.');box.append(c)}}catch{notes=undefined}};
 $('fclose').onclick=()=>$('facts').close();$('facts').onclick=e=>{if(e.target===$('facts'))$('facts').close()};
-fetch('data.json?v=14').then(r=>r.json()).then(d=>{W=d.works;dataOrder=d.order;for(const k in W)W[k].id=+k;$('howtext').innerHTML=d.how;if(!restore())random()}).catch(()=>{$('follow').textContent='The collection did not load. Reload to try again.'});
+fetch('data.json?v=15').then(r=>r.json()).then(d=>{W=d.works;dataOrder=d.order;for(const k in W)W[k].id=+k;$('howtext').innerHTML=d.how;if(!restore())random()}).catch(()=>{$('follow').textContent='The collection did not load. Reload to try again.'});

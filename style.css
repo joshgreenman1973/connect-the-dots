@@ -55,12 +55,29 @@ dialog h2{font:400 28px/1.1 var(--title);margin-bottom:14px}
 dialog p{margin:0 0 12px}dl{display:grid;grid-template-columns:118px 1fr;gap:7px 16px;margin:0 0 20px}dt{font-weight:700}dd{margin:0}dialog .src{font-size:14px}#factbody h2{padding-right:70px}dialog a{color:inherit}
 .x{float:right;text-decoration:underline;text-underline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:820px){
- header{flex-wrap:wrap;gap:3px;padding:12px 16px 8px}h1{font-size:24px}
- h1,.dek,nav{width:100%}.dek{font-size:14px}
- nav{margin:0;gap:20px;font-size:14px}nav button{min-height:32px}
- #under{grid-template-columns:1fr;gap:9px;padding:12px 16px;max-height:47dvh;overflow-y:auto;align-content:start}
- #follow{font-size:16px;line-height:1.6;order:-1}#follow p{margin-bottom:2px}#label h2{font-size:15px}#by,#made,#more{font-size:14px}#more{min-height:30px;margin-top:0}
- #trail{padding:0 16px 12px;height:62px}.step,.step i{height:50px}.step i{width:50px}
+.sm{display:none}
+/* phones: one slim header, then the picture gets every bit of height the words don't need */
+@media(max-width:820px),(max-height:500px) and (orientation:landscape){
+ .lg{display:none}.sm{display:inline}.dek{display:none}
+ header{align-items:center;gap:12px;padding:4px 16px}h1{font-size:22px;white-space:nowrap}
+ nav{gap:4px;margin-right:-8px;font-size:15px}nav button{min-height:44px;padding:0 8px}
+ #under{display:block;padding:10px 16px 4px;min-height:0;max-height:50dvh;overflow-y:auto}
+ #label{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;margin-bottom:6px}
+ #label h2{font-size:16px;-webkit-line-clamp:1}#by{grid-column:1;font-size:14px;margin:0}#made{display:none}
+ #more{grid-column:2;grid-row:1/3;min-height:44px;min-width:44px;margin:-2px 0;text-align:right}
+ #follow{font-size:17px;line-height:34px}#follow p{margin:0}#follow p.row button,#follow .item{white-space:nowrap}
+ /* the secondary lines stay one line tall and slide sideways */
+ #follow .row{white-space:nowrap;overflow-x:auto;margin:0 -16px;padding:0 40px 0 16px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+ #follow .row::-webkit-scrollbar{display:none}
+ /* while picking a spot, the other links step aside so the picture is bigger */
+ :is(.paint,.posing) #follow p:not(.match):not(#tip),:is(.paint,.posing) #label{display:none}
+ #tip{line-height:1.4;padding:4px 0 6px}
+ #trail{padding:4px 16px calc(8px + env(safe-area-inset-bottom));height:calc(62px + env(safe-area-inset-bottom))}.step,.step i{height:50px}.step i{width:50px}#trail .empty{font-size:14px;line-height:1.35}
+ dialog{padding:22px 20px}dl{grid-template-columns:92px 1fr}
+}
+@media(max-width:350px){header{gap:6px}h1{font-size:18px}nav{font-size:13px;gap:0}nav button{padding:0 6px}}
+@media(max-height:500px) and (orientation:landscape){
+ body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}header{padding-top:0;padding-bottom:0}
+ main{flex-direction:row}#stage{flex:1.35;min-width:0;margin-bottom:8px}#under{flex:1;max-height:none;min-width:0}#trail{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
