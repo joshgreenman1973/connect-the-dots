@@ -1,7 +1,7 @@
 const $=s=>document.getElementById(s), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const stage=$('stage'),work=$('work'),img=$('img'),spots=$('spots'),body=document.body;
 const IIIF='https://www.artic.edu/iiif/2/', url=(w,s)=>`${IIIF}${w.i}/full/${s},/0/default.jpg`;
-let W,cur,trail=[],busy=false,auto=null,seen=new Set(),pending={},still=false;
+let W,cur,trail=[],pos=0,busy=false,auto=null,seen=new Set(),pending={},still=false;
 addEventListener('pointermove',e=>{if(Math.abs(e.movementX)+Math.abs(e.movementY)>0)still=false},true);
 const wait=ms=>new Promise(r=>setTimeout(r,ms)), pics={};
 function load(w,s){const u=url(w,s);return pics[u]??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>ok(u));i.onerror=()=>{delete pics[u];no(new Error(u))};i.src=u})}
@@ -16,7 +16,7 @@ function glide(from,to,ms,ease){const a=work.animate([{transform:from},{transfor
 /* a reference is a number (a named detail or idea), p3 (a figure), or c57 / b57 (a square, matched by color or brushwork) */
 const JOIN=[[5,6],[11,12],[5,11],[6,12],[5,7],[7,9],[6,8],[8,10],[11,13],[13,15],[12,14],[14,16]];
 let paint=null,order,paintReady=null,mode=null;
-const getPaint=()=>paintReady??=fetch('paint.bin?v=15').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{paint=new Uint8Array(b);let o=0;order=dataOrder.map(k=>{const w=W[k];w.o=o;o+=w.g[0]*w.g[1];return w});if(o*STEP!==paint.length)throw new Error('paint size')}).catch(e=>{paintReady=null;throw e});
+const getPaint=()=>paintReady??=fetch('paint.bin?v=16').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{paint=new Uint8Array(b);let o=0;order=dataOrder.map(k=>{const w=W[k];w.o=o;o+=w.g[0]*w.g[1];return w});if(o*STEP!==paint.length)throw new Error('paint size')}).catch(e=>{paintReady=null;throw e});
 const STEP=20;let dataOrder;
 const kind=w=>/Painting|Drawing/.test(w.y)?'paint':w.y==='Print'?'print':w.y==='Photograph'?'photo':'thing';
 const marks=w=>({paint:'brushwork',print:'line work',photo:'texture',thing:'surface'})[w.y==='Drawing and Watercolor'?'print':kind(w)];
@@ -24,7 +24,7 @@ function cell(w,i){const[c,r]=w.g;return[(i%c)/c,Math.floor(i/c)/r,1/c,1/r]}
 /* color.jpg holds a tiny copy of every picture, 64 squares along its long side. INK is the same thing in CIELAB plus how much each square differs from its neighbors. */
 const T=64,ACROSS=45,SW=T*ACROSS;let INK=null,RAW,inkReady=null;
 const half=x=>Math.max(1,Math.floor(x+.5)), fine=w=>w.c??=w.w>=w.h?[T,half(T*w.h/w.w)]:[half(T*w.w/w.h),T];
-const getInk=()=>inkReady??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='color.jpg?v=15'}).then(i=>{
+const getInk=()=>inkReady??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='color.jpg?v=16'}).then(i=>{
   dataOrder.forEach((k,n)=>W[k].k=n);const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);RAW=g.getImageData(0,0,c.width,c.height).data;
   const lin=Float32Array.from({length:256},(_,v)=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),cb=Float32Array.from({length:4097},(_,v)=>{v/=4096;return v>.008856?Math.cbrt(v):7.787*v+16/116}),P=new Float32Array(RAW.length);
   for(let q=0;q<RAW.length;q+=4){const R=lin[RAW[q]],G=lin[RAW[q+1]],B=lin[RAW[q+2]],x=cb[Math.min(4096,(.4124*R+.3576*G+.1805*B)/.9505*4096|0)],y=cb[Math.min(4096,(.2126*R+.7152*G+.0722*B)*4096|0)],z=cb[Math.min(4096,(.0193*R+.1192*G+.9505*B)/1.089*4096|0)];P[q]=116*y-16;P[q+1]=500*(x-y);P[q+2]=200*(y-z)}
@@ -106,8 +106,9 @@ function setMode(m){mode=m;body.classList.toggle('paint',m==='c'||m==='b');body.
   const old=$('tip');old?.remove();if(!m)return;
   const p=document.createElement('p');p.id='tip';const tap=matchMedia('(pointer:coarse)').matches?'tap':'click';p.textContent=m==='pose'?`Now ${tap} one of the figures in the picture.`:m==='c'?`Now ${tap} any spot in the picture to match that exact color.`:`Now ${tap} any spot in the picture to match its ${marks(cur)}.`;$('follow').append(p);const x=document.createElement('button');x.className='sm';x.textContent='Cancel';x.onclick=()=>setMode(null);p.append(' ',x);
   if(m!=='pose')ready(m).catch(()=>{p.textContent='The color data did not load. Try again.'})}
+const bones=list=>list.map(({k})=>{const mid=(a,b)=>a&&b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:0,neck=mid(k[5],k[6]),head=k[0]||mid(k[3],k[4]);return JOIN.map(([a,b])=>[k[a],k[b]]).concat([[neck,head]]).filter(([a,b])=>a&&b).map(([a,b])=>`M${a}L${b}`).join('')}).join('');
 function limbs(list){const v=$('limbs');v.classList.toggle('on',!!list);if(!list)return;v.setAttribute('viewBox','0 0 1 1');v.setAttribute('preserveAspectRatio','none');
-  const path=list.map(({k})=>{const mid=(a,b)=>a&&b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:0,neck=mid(k[5],k[6]),head=k[0]||mid(k[3],k[4]);return JOIN.map(([a,b])=>[k[a],k[b]]).concat([[neck,head]]).filter(([a,b])=>a&&b).map(([a,b])=>`M${a}L${b}`).join('')}).join('');
+  const path=bones(list);
   v.innerHTML=`<path class="u" d="${path}"/><path class="o" d="${path}"/>`}
 const at=e=>{const r=work.getBoundingClientRect(),[c,q]=mode==='c'?fine(cur):cur.g,x=Math.min(c-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*c))),y=Math.min(q-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*q)));return y*c+x};
 const aim=e=>{if(busy||mode!=='c'&&mode!=='b')return;const i=at(e),b=(mode==='c'?pin:cell)(cur,i),l=$('loupe'),chip=mode==='c'&&INK;l.className='on'+(chip?' chip':'')+(b[0]>.8?' left':'')+(b[1]<.32?' low':'');l.style.cssText=`left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%`+(chip?`;--c:${rgb(cur,i)}`:'')};
@@ -127,7 +128,7 @@ async function follow(n){
   const word=$('cutword');word.textContent=d.fact?FACT[d.fact].word(from,next):d.l;if(d.color!=null){const t=document.createElement('span');t.textContent=d.l;word.replaceChildren(...[[from,d],[next,e]].map(([w,q])=>{const i=document.createElement('i');i.style.background=rgb(w,q.color);return i}),t)}
   await glide(open(from),close(from,d.b),1150,'cubic-bezier(.6,0,.2,1)');word.classList.add('on');
   try{await Promise.all([pic,wait(calm?250:420)])}catch{word.classList.remove('on');await glide(close(from,d.b),open(from),600,'ease-out');busy=false;body.classList.remove('moving');$('status').textContent='That picture would not load.';seen.add(id);return false}
-  const at=trail[trail.length-1];at.out=n;
+  trail=trail.slice(0,pos+1);trail[pos].out=n;pos++;
   trail.push({id,in:k,out:null});seen.add(id);
   show(next);work.style.transform=close(next,e.b);                                   /* the cut */
   limbs(e.k?[e]:null);await wait(calm?500:950);word.classList.remove('on');
@@ -135,26 +136,78 @@ async function follow(n){
   limbs(null);busy=false;body.classList.remove('moving');hint();drawTrail();save();
   $('status').textContent=`From ${d.l} in ${from.t} to ${e.l} in ${next.t}, ${next.a}.`;return true}
 
-function thumb(w,b){if(!b){const q=.8*Math.min(1,w.h/w.w),p=.8*Math.min(1,w.w/w.h);b=[.5-q/2,.5-p/2,q,p]}const i=document.createElement('i'),r=w.w/w.h,px=innerWidth>820?58:50,s=Math.max(b[2]*r,b[3])*1.1,H=px/s,Wd=H*r;
-  i.style.backgroundImage=`url(${url(w,843)})`;i.style.backgroundSize=`${Wd}px ${H}px`;i.style.backgroundPosition=`${px/2-(b[0]+b[2]/2)*Wd}px ${px/2-(b[1]+b[3]/2)*H}px`;return i}
-function drawTrail(){const T=$('trail');T.textContent='';
-  if(trail.length<2){const p=document.createElement('p');p.className='empty';p.innerHTML='<span class="lg">Each connection you make is kept here as a pair.</span><span class="sm">Pick a detail, a pose or a patch of paint and jump to its match. Your trail builds here.</span>';T.append(p);return}
-  for(let j=1;j<trail.length;j++){const a=W[trail[j-1].id],b=W[trail[j].id],da=det(a,trail[j-1].out),db=det(b,trail[j].in),s=document.createElement('button');
-    s.className='step'+(j===trail.length-1?' here':'');s.title=`${da.l[0].toUpperCase()+da.l.slice(1)}: ${a.t}, then ${b.t}`;s.setAttribute('aria-label','Go back to '+b.t);
-    s.append(thumb(a,da.b),thumb(b,db.b));s.onclick=()=>{if(busy||j===trail.length-1)return;stop();trail=trail.slice(0,j+1);trail[j].out=null;show(b);hint();drawTrail();save()};T.append(s)}
-  T.scrollLeft=T.scrollWidth}
-const save=()=>history.replaceState(null,'','#'+trail.map(t=>[t.id,t.in??'',t.out??''].join('.')).join('~'));
-function start(id){stop();trail=[{id,in:null,out:null}];seen=new Set([id]);pending={};show(W[id]);hint();drawTrail();save()}
+/* a crop of one detail, in a frame A times as wide as it is tall. Everything is in percent, so it fits whatever size the frame turns out to be. */
+function crop(w,b,A=1){const r=w.w/w.h,fit=Math.max(1,r/A),s=b?Math.min(fit,Math.max(b[2]*r/A,b[3])*1.12):fit,lim=(c,f,n)=>f>=n?n/2:Math.min(n-f/2,Math.max(f/2,c));
+  return{w:s*A,h:s,x:lim(b?(b[0]+b[2]/2)*r:r/2,s*A,r)-s*A/2,y:lim(b?b[1]+b[3]/2:.5,s,1)-s/2,r}}
+function frameOf(w,d,A=1,big=false){const c=crop(w,d.b,A),f=document.createElement('i'),p=document.createElement('b'),im=new Image;f.className='crop';f.style.aspectRatio=A;
+  p.style.cssText=`left:${-c.x/c.w*100}%;top:${-c.y/c.h*100}%;width:${c.r/c.w*100}%;height:${100/c.h}%`;im.src=url(w,843);im.alt=big?w.alt||w.t:'';p.append(im);f.append(p);
+  if(big)load(w,1686).then(u=>im.src=u).catch(()=>{});
+  if(big&&d.k){const v=document.createElement('span');v.innerHTML=`<svg viewBox="0 0 1 1" preserveAspectRatio="none"><path class="u" d="${bones([d])}"/><path class="o" d="${bones([d])}"/></svg>`;p.append(v.firstChild)}
+  if(big&&d.color!=null&&INK){const h=document.createElement('em');h.style.background=rgb(w,d.color);f.append(h)}
+  return f}
+/* pair j is the jump from stop j-1 to stop j */
+function pair(j){const a=W[trail[j-1].id],b=W[trail[j].id],da=det(a,trail[j-1].out),db=det(b,trail[j].in),t=da.fact?FACT[da.fact].word(a,b):da.l==='pose'?'the same pose':da.l;return{a,b,da,db,t:t[0].toUpperCase()+t.slice(1)}}
+function drawTrail(){const T=$('trail');T.textContent='';const put=(t,c,x)=>{const p=document.createElement(t);p.className=c;if(x)p.innerHTML=x;T.append(p);return p};
+  if(trail.length<2){put('p','empty','<span class="lg">Each connection you make is kept here as a pair.</span><span class="sm">Pick a detail, a pose or a patch of paint and jump to its match. Your trail builds here.</span>');return}
+  const n=trail.length-1,S=put('div','steps'),phone=matchMedia('(max-width:820px)').matches;
+  if(n===1)put('p','empty','<span class="lg">Open the pair to see it side by side or share it.</span><span class="sm">Tap the pair to compare or share it.</span>');
+  else{const b=put('button','whole','<span class="lg">See the whole path</span><span class="sm">Whole path</span>');b.onclick=()=>{if(!busy)openPath()}}
+  /* the pairs shrink a little as the path grows, so more of it stays in view */
+  const top=phone?50:58,room=S.clientWidth/n-10;S.style.setProperty('--t',Math.max(phone?34:36,Math.min(top,Math.floor(room/2-1)))+'px');
+  for(let j=1;j<=n;j++){const q=pair(j),s=document.createElement('button');s.className='step'+(j===pos?' here':'');s.title=`${q.t}: ${q.a.t}, then ${q.b.t}`;s.setAttribute('aria-label',`See side by side. ${s.title}`);
+    s.append(frameOf(q.a,q.da),frameOf(q.b,q.db));s.onclick=()=>{if(!busy)openPair(j)};S.append(s)}
+  const h=S.querySelector('.here');if(h)S.scrollLeft=h.offsetLeft+h.offsetWidth-S.clientWidth+4;else S.scrollLeft=0}
+/* stepping back keeps the rest of the path; it is only replaced once something new is followed from there */
+function visit(j){$('box').close();if(j===pos)return;pos=j;show(W[trail[j].id]);hint();drawTrail()}
+
+const box=$('box'),btn=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b};let shown=0,ticket=0;
+const year=y=>y<0?-y+' BCE':''+y, quote=w=>`“${w.t}”${w.d?' ('+w.d+')':''}`;
+function openBox(){stop();if(mode)setMode(null);if(!box.open)box.showModal();box.scrollTop=0;if(!INK&&trail.some(t=>/^c\d/.test(t.in)))getInk().then(()=>{if(box.open)shown?openPair(shown):openPath()}).catch(()=>{})}
+function openPair(j){shown=j;openBox();const q=pair(j),B=$('boxbody'),A=matchMedia('(max-width:820px) and (orientation:portrait)').matches?.6:1;$('boxhead').textContent=q.t;$('boxsub').textContent='';B.className='two';
+  B.replaceChildren(...[[q.a,q.da,j-1],[q.b,q.db,j]].map(([w,d,k])=>{const f=document.createElement('figure'),c=document.createElement('figcaption'),t=document.createElement('strong'),y=document.createElement('span');t.textContent=w.t;y.textContent=[w.d,w.a].filter(Boolean).join(', ');
+    c.append(t,y,btn(k===pos?'Keep going from here':'Go back to this one',()=>visit(k)));const i=frameOf(w,d,A,true);i.onclick=()=>visit(k);f.append(i,c);return f}));
+  const n=trail.length-1;$('boxnav').replaceChildren(...(n>1?[btn('Whole path',openPath)]:[]),...(j>1?[btn('Previous',()=>openPair(j-1))]:[]),...(j<n?[btn('Next',()=>openPair(j+1))]:[]));
+  share([j],[trail[j-1],trail[j]],`${q.t}: ${quote(q.a)} and ${quote(q.b)}`)}
+function openPath(){shown=0;openBox();const n=trail.length-1,B=$('boxbody'),Y=trail.map(t=>W[t.id].yr).filter(Boolean);$('boxhead').textContent='The whole path';
+  const lo=Math.min(...Y.map(y=>y[0])),hi=Math.max(...Y.map(y=>y[1]));$('boxsub').textContent=`${n+1} works`+(Y.length>1&&lo<hi?`, made between ${year(lo)} and ${year(hi)}`:'');B.className='all';
+  B.replaceChildren(...Array.from({length:n},(_,i)=>{const j=i+1,q=pair(j),b=document.createElement('button'),t=document.createElement('strong'),y=document.createElement('span');b.className=j===pos?'here':'';t.textContent=q.t;y.textContent='to '+q.b.t;b.title=`${q.a.t} to ${q.b.t}`;
+    const d=document.createElement('div');d.append(frameOf(q.a,q.da),frameOf(q.b,q.db));b.append(d,t,y);b.onclick=()=>openPair(j);return b}));
+  $('boxnav').replaceChildren();share(Array.from({length:n},(_,i)=>i+1),trail,`From ${quote(W[trail[0].id])} to ${quote(W[trail[n].id])} in ${n} jumps`)}
+
+/* sharing: a link that opens on the same view, and a picture of it drawn here in the browser */
+const open2=(w,s)=>new Promise((ok,no)=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>s>843?open2(w,843).then(ok,no):no();i.src=url(w,s)});
+async function picture(J){const one=J.length===1,cols=one?1:J.length<5?2:3,X=1200,m=36,gap=24,cw=(X-2*m-gap*(cols-1))/cols,s=(cw-6)/2,text=one?176:58,rows=Math.ceil(J.length/cols),Q=J.map(pair),H=m+rows*(s+text)+(rows-1)*gap+64,c=document.createElement('canvas');c.width=X;c.height=Math.round(H);
+  const P=await Promise.all(Q.flatMap(q=>[open2(q.a,one?1686:843),open2(q.b,one?1686:843)]));await document.fonts.load('40px Gloock').catch(()=>{});
+  const g=c.getContext('2d'),sans='"Helvetica Neue",Helvetica,Arial,sans-serif',say=(t,x,y,w,f,col)=>{g.font=f;g.fillStyle=col;if(g.measureText(t).width>w){while(t&&g.measureText(t+'…').width>w)t=t.slice(0,-1);t=t.trimEnd()+'…'}g.fillText(t,x,y)};
+  g.fillStyle='#111311';g.fillRect(0,0,X,c.height);
+  Q.forEach((q,n)=>{const x=m+n%cols*(cw+gap),y=m+Math.floor(n/cols)*(s+text+gap);
+    [[q.a,q.da],[q.b,q.db]].forEach(([w,d],k)=>{const i=P[2*n+k],z=crop(w,d.b),X0=x+k*(s+6),u=s/z.h;g.save();g.beginPath();g.rect(X0,y,s,s);g.clip();g.fillStyle='#1d1f1c';g.fillRect(X0,y,s,s);g.translate(X0-z.x*u,y-z.y*u);g.drawImage(i,0,0,z.r*u,u);
+      if(d.k){const p=new Path2D;p.addPath(new Path2D(bones([d])),new DOMMatrix([z.r*u,0,0,u,0,0]));g.lineCap=g.lineJoin='round';g.lineWidth=one?11:6;g.strokeStyle='rgba(10,11,10,.75)';g.stroke(p);g.lineWidth=one?6:3;g.strokeStyle='#ffc61a';g.stroke(p)}g.restore();
+      if(one){say(w.t,X0,y+s+118,s-12,'700 23px '+sans,'#f3f1ea');say([w.d,w.a].filter(Boolean).join(', '),X0,y+s+148,s-12,'21px '+sans,'#a5a69e')}});
+    say(q.t,x,y+s+(one?68:38),cw,(one?54:29)+'px Gloock,Georgia,serif','#ffc61a')});
+  say('Connect the Dots',m,c.height-28,500,'25px Gloock,Georgia,serif','#f3f1ea');say('joshgreenman1973.github.io/connect-the-dots',m+g.measureText('Connect the Dots').width+18,c.height-28,520,'19px '+sans,'#a5a69e');g.textAlign='right';say('Pictures: Art Institute of Chicago',X-m,c.height-28,600,'19px '+sans,'#a5a69e');
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
+function share(J,T,text){const me=++ticket,link=location.href.split('#')[0].split('?')[0]+'#see~'+code(T),S=$('boxshare');let file=null;const phone=matchMedia('(pointer:coarse)').matches&&navigator.share;
+  const copy=btn('Copy link',async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='Link copied'}catch{prompt('Copy this link',link)}}),name='connect-the-dots.jpg';
+  const save=btn('Save picture',()=>{if(!file)return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)});save.hidden=true;
+  const send=btn('Share',()=>{const d=file&&navigator.canShare?.({files:[file]})?{files:[file],text:text+'\n'+link}:{text,url:link};navigator.share(d).catch(()=>{})});
+  S.replaceChildren(...(phone?[send]:[]),copy,save);
+  picture(J).then(b=>{if(!b||me!==ticket)return;file=new File([b],name,{type:'image/jpeg'});save.hidden=!!phone}).catch(()=>{})}
+$('boxclose').onclick=()=>box.close();box.onclick=e=>{if(e.target===box)box.close()};box.onclose=()=>ticket++;
+box.onkeydown=e=>{if(!shown)return;if(e.key==='ArrowLeft'&&shown>1)openPair(shown-1);if(e.key==='ArrowRight'&&shown<trail.length-1)openPair(shown+1)};
+const code=T=>T.map((t,j)=>[t.id,j?t.in??'':'',j<T.length-1?t.out??'':''].join('.')).join('~').replace(/\.+$/,'');
+const save=()=>history.replaceState(null,'','#'+code(trail));
+function start(id){stop();trail=[{id,in:null,out:null}];pos=0;seen=new Set([id]);pending={};show(W[id]);hint();drawTrail();save()}
 function random(){const good=Object.values(W).filter(w=>w.s&&w.id!==cur?.id);start(good[Math.floor(Math.random()*good.length)].id)}
-function restore(){try{const t=location.hash.slice(1).split('~').map(s=>{const[a,b,c]=s.split('.');const f=v=>v===''||v==null?null:/^\d+$/.test(v)?+v:v;return{id:+a,in:f(b),out:f(c)}});
+function restore(){try{const parts=location.hash.slice(1).split('~'),shared=parts[0]==='see';if(shared)parts.shift();const t=parts.map(s=>{const[a,b,c]=s.split('.');const f=v=>v===''||v==null?null:/^\d+$/.test(v)?+v:v;return{id:+a,in:f(b),out:f(c)}});
   if(!t.length||t.some((q,j)=>!W[q.id]||(j&&!ok(W[q.id],q.in))||(j<t.length-1&&!ok(W[q.id],q.out))))return false;
-  trail=t;trail[t.length-1].out=null;seen=new Set(t.map(q=>q.id));pending={};show(W[t[t.length-1].id]);hint();drawTrail();return true}catch{return false}}
+  trail=t;pos=t.length-1;trail[pos].out=null;seen=new Set(t.map(q=>q.id));pending={};$('box').close();show(W[t[pos].id]);hint();drawTrail();if(shared&&t.length>1)t.length>2?openPath():openPair(1);return true}catch{return false}}
 
 /* autoplay picks from the most colorful tenth of the picture, not a gray corner */
 function vivid(w){const[c,r]=fine(w),C=[...Array(c*r).keys()].map(i=>{const q=dot(w,i);return[Math.hypot(INK[q+1],INK[q+2]),i]}).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(3,c*r/10|0));return C[Math.floor(Math.random()*C.length)][1]}
 const RUN=$('run').innerHTML;
 function stop(){clearTimeout(auto);auto=null;$('run').setAttribute('aria-pressed','false');$('run').innerHTML=RUN}
-async function go(){if(!auto)return;if(!busy&&!document.hidden){const last=trail.length>1?det(cur,trail[trail.length-1].in).l:null,o=[...new Set(cur.x.map(d=>d.l))].filter(l=>l!==last).map(l=>cur.x.findIndex(d=>d.l===l));
+async function go(){if(!auto)return;if(!busy&&!document.hidden){const last=pos?det(cur,trail[pos].in).l:null,o=[...new Set(cur.x.map(d=>d.l))].filter(l=>l!==last).map(l=>cur.x.findIndex(d=>d.l===l));
     if(cur.p&&last!=='pose')o.push('p'+Math.floor(Math.random()*cur.p.length));
     if(!o.length||Math.random()<.12)try{await getInk();o.splice(0,99,'c'+vivid(cur))}catch{}
     if(!auto)return;if(o.length)await follow(o[Math.floor(Math.random()*o.length)])}
@@ -163,11 +216,12 @@ $('run').onclick=()=>{if(auto)return stop();$('run').setAttribute('aria-pressed'
 $('rand').onclick=()=>{if(!busy)random()};
 $('about').onclick=()=>{stop();$('how').showModal()};$('close').onclick=()=>$('how').close();$('how').onclick=e=>{if(e.target===$('how'))$('how').close()};
 new ResizeObserver(()=>{if(cur&&!busy){frame(cur);work.style.transform=open(cur)}}).observe(stage);
+let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&cur&&!busy){wide=innerWidth;drawTrail()}});
 addEventListener('hashchange',()=>{if(!busy)restore()});
 let notes;
 $('more').onclick=async()=>{stop();const w=cur,B=$('factbody');B.textContent='';const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};B.append(el('h2',w.t));const dl=document.createElement('dl');
   for(const[k,v]of[['Date',w.d],['Artist',w.ad],['Place',w.po],['Medium',w.md],['Size',w.dm],['Style',w.st],['Department',w.dp],['Where',w.gt?w.gt+', as of Dec. 15, 2026':''],['Credit',w.cl],['Number',w.rn]])if(v)dl.append(el('dt',k),el('dd',v));
   B.append(dl);const box=document.createElement('div');B.append(box);const a=el('a','See it at the museum');a.href='https://www.artic.edu/artworks/'+w.id;a.target='_blank';a.rel='noopener';const p=el('p','');p.append(a);B.append(p);$('facts').showModal();$('facts').scrollTop=0;
-  try{notes??=await fetch('notes.json?v=15').then(r=>r.json());if(notes[w.id]&&cur===w){box.replaceChildren(...notes[w.id].map(t=>el('p',t)));const c=el('p','Text by the Art Institute of Chicago, licensed under ');c.className='src';const l=el('a','CC BY 4.0');l.href='https://creativecommons.org/licenses/by/4.0/';c.append(l,'.');box.append(c)}}catch{notes=undefined}};
+  try{notes??=await fetch('notes.json?v=16').then(r=>r.json());if(notes[w.id]&&cur===w){box.replaceChildren(...notes[w.id].map(t=>el('p',t)));const c=el('p','Text by the Art Institute of Chicago, licensed under ');c.className='src';const l=el('a','CC BY 4.0');l.href='https://creativecommons.org/licenses/by/4.0/';c.append(l,'.');box.append(c)}}catch{notes=undefined}};
 $('fclose').onclick=()=>$('facts').close();$('facts').onclick=e=>{if(e.target===$('facts'))$('facts').close()};
-fetch('data.json?v=15').then(r=>r.json()).then(d=>{W=d.works;dataOrder=d.order;for(const k in W)W[k].id=+k;$('howtext').innerHTML=d.how;if(!restore())random()}).catch(()=>{$('follow').textContent='The collection did not load. Reload to try again.'});
+fetch('data.json?v=16').then(r=>r.json()).then(d=>{W=d.works;dataOrder=d.order;for(const k in W)W[k].id=+k;$('howtext').innerHTML=d.how;if(!restore())random()}).catch(()=>{$('follow').textContent='The collection did not load. Reload to try again.'});

@@ -12,6 +12,10 @@
 
 **Second search.** The first list had no streetlights, bicycles or particular fruit, so `build/12_things.py` searched 3,088 pictures again for 320 more things, with one to three wordings each. `build/13_things_check.py` ranked each find against the full list. This search was wrong far more often than the first, so nothing from it was used automatically. Claude looked at the roughly 4,200 strongest finds and picked 917 (`build/things_keep.json`); 761 were added, and the rest overlapped details already found. Words with fewer than four works behind them were dropped, which is why there are no tulips or bagpipes. Things the models couldn't reliably tell apart share a label, such as "plum or fig" and "harp or lyre." Where a specific word and a vaguer one land on the same spot, such as "top hat" and "hat," the specific one wins. For any of these words, other examples in the collection will have been missed.
 
+**Overlapping words.** Where a picture has the specific thing, the vaguer word isn't offered too: a work with a top hat doesn't also offer "hat." The pairs are listed under `VAGUE` in `build/6_export.py`.
+
+**Openings.** The site opens on one of 66 works. Claude looked at 130 candidates next to their first matches and kept the ones where the matches were clear and varied (`build/openings.json`). Every other work can still be reached by following links.
+
 **People.** Who is pictured comes only from the museum's titles, subject tags and alt text, searched for about 45 kinds of people (the patterns are in `build/roles.py`). Nothing is inferred from a face. The same detector then proposed one outline per person, 1,667 in all. Claude looked at every one, kept 694 and redrew 31 outlines by hand where the detector had picked the wrong figure. A missing label means nothing: the records don't name everyone. Some categories are broad. "A king or emperor" covers pharaohs and Mughal rulers, and includes the actor David Garrick as King Lear.
 
 **Choosing the match.** For each detail except faces, every other detail with the same word is scored:

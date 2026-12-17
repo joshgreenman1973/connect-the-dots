@@ -11,14 +11,19 @@ if os.path.exists(B+'/faces.json'):
     A=np.array([f['a'] or [np.nan]*4 for f in F],float); z=lambda M:(M-np.median(M))/M[np.triu_indices(len(M),1)].std()
     gap=lambda i,s:np.minimum(3,np.abs(A[:,None,i]-A[None,:,i])/s)
     LIKE=z(Z['V']@Z['V'].T)+z(Z['S']@Z['S'].T)+.35*z(Z['Q']@Z['Q'].T)-.4*np.nan_to_num(gap(0,.18)+.5*gap(1,.12)+.5*gap(2,.3),nan=1.5)
+FIRST=set(json.load(open(B+'/build/openings.json')))   # where the site may open: works whose first few matches were judged strong by eye
 IDEAS={'leisure':'leisure','death':'death,mummies,funerary art','love':'love','war':'war,battles,battle','violence':'violence','music':'music,musicians','dance':'dancers,dance,ballet','work':'work,labor','eating':'dining,feast','drinking':'drinking','wealth':'wealth,luxury','prayer':'prayer,praying','motherhood':'mother,mothers,mother and child','fatherhood':'fathers,father','mourning':'mourning','beauty':'beauty','night':'night,night scenes','sleep':'sleep,sleeping','reading':'reading','writing':'writing','winter':'winter,snow','summer':'summer','storms':'storms,storm','travel':'travel','ritual':'ritual,rituals,offering','sacrifice':'sacrifice','ruins':'ruins','hunting':'hunting,hunter','fishing':'fishing,fisherman','reflections':'reflections','youth':'youth','poetry':'poetry','light':'light','farm life':'farm,farm life,agriculture','city life':'urban life','the supernatural':'supernatural,super/natural,mysteries/fantasies,monsters','bathing':'bathers,bathing','royalty':'king,kings,royalty,royal,queens','theater':'performance,performers,actors (performing artists),theater','marriage':'marriages/weddings','self-portraiture':'self-portraits','poverty':'poverty','sewing':'sewing'}
 def artist(w):
     a=w['artist_title'] or (w['artist_display'] or '').split('\n')[0]; return a or (w['place_of_origin'] or 'Artist unknown')
+# where a picture has the specific thing, don't also offer the vaguer word for it
+VAGUE={'hat':'top hat,bowler hat,straw hat,plumed hat,bonnet,turban,helmet','bird':'dove,duck,swallow,crow,crane or heron,peacock,parrot,chicken,rooster','chicken':'rooster','flower':'rose,water lily or lotus,blossoming branch,bouquet','rose':'bouquet','chair':'armchair,park bench','sailboat':'tall ship','rowboat':'canoe','cart or wagon':'carriage','jug':'teapot,kettle','lantern':'streetlight','tower':'steeple','crown':'wreath','deer':'dead game','rabbit':'dead game'}
+has=collections.defaultdict(set); [has[x['k']].add(x['l']) for x in c if json.dumps([x['k'],x['l'],x['b']]) not in bad]
+often=collections.Counter(l for v in has.values() for l in v); vague=lambda x:any(often[l]>=4 and l in has[x['k']] for l in VAGUE.get(x['l'],'').split(','))
 X=collections.defaultdict(list); n=collections.Counter()
 order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+.35*bool(c[i].get('th'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
 for i in order:
     x=c[i]; k=x['k']
-    if (x['l']=='face' and 'f' not in x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=12): continue
+    if (x['l']=='face' and 'f' not in x) or vague(x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=12): continue
     n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who')))
 for k,w in W.items():
     if k not in D: continue
@@ -58,7 +63,7 @@ for k,v in X.items():
         o.append(e)
     r=dict(t=re.sub('<[^>]+>','',w['title']),a=artist(w),d=re.sub(r'^n\.?d\.?$','',w['date_display'] or ''),m=m if len(m)<48 else '',i=w['image_id'],w=d['w'],h=d['h'],x=o)
     if w['alt']: r['alt']=w['alt']
-    if w['is_boosted'] and ex[k]>=4: r['s']=1
+    if k in FIRST: r['s']=1
     out[k]=r
 nd=sum(1 for v in X.values() for y in v if y['q'] is not None); who={y['l'] for v in X.values() for y in v if y.get('who')}; npeople=sum(1 for v in X.values() for y in v if y.get('who')); nd-=npeople; labels=sorted({y['l'] for v in X.values() for y in v if y['q'] is not None}-who); ideas={y['l'] for v in X.values() for y in v if y['q'] is None}
 how=open(B+'/build/how.html').read().format(works=f'{len(out):,}',details=f'{nd:,}',labels=len(labels),ideas=len(ideas),people=f'{npeople:,}',looked=f'{len(D):,}')

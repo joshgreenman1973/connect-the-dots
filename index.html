@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://www.artic.edu">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header>
@@ -35,11 +35,16 @@
   <button class="x" id="fclose">Close</button>
   <div id="factbody"></div>
 </dialog>
+<dialog id="box" aria-labelledby="boxhead">
+  <div class="top"><div><h2 id="boxhead"></h2><p id="boxsub"></p></div><button id="boxclose">Close</button></div>
+  <div id="boxbody"></div>
+  <div class="foot"><span id="boxshare"></span><span id="boxnav"></span></div>
+</dialog>
 <dialog id="how">
   <button class="x" id="close">Close</button>
   <h2>How it works</h2>
   <div id="howtext"></div>
 </dialog>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
