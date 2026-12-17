@@ -14,7 +14,7 @@
 
 **Overlapping words.** Where a picture has the specific thing, the vaguer word isn't offered too: a work with a top hat doesn't also offer "hat." The pairs are listed under `VAGUE` in `build/6_export.py`.
 
-**Openings.** The site opens on one of 66 works. Claude looked at 130 candidates next to their first matches and kept the ones where the matches were clear and varied (`build/openings.json`). Every other work can still be reached by following links.
+**Openings.** The site opens on one of 66 works. Claude looked at 130 candidates next to their first matches and kept the ones where the matches were clear and varied (`build/openings.json`). The other works turn up only as matches. About 350 of them are never the match for a named detail or idea, so they appear only through color, brushwork, pose, artist, date, place or donor.
 
 **People.** Who is pictured comes only from the museum's titles, subject tags and alt text, searched for about 45 kinds of people (the patterns are in `build/roles.py`). Nothing is inferred from a face. The same detector then proposed one outline per person, 1,667 in all. Claude looked at every one, kept 694 and redrew 31 outlines by hand where the detector had picked the wrong figure. A missing label means nothing: the records don't name everyone. Some categories are broad. "A king or emperor" covers pharaohs and Mughal rulers, and includes the actor David Garrick as King Lear.
 
