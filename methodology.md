@@ -16,7 +16,24 @@
 
 **Openings.** The site opens on one of 66 works. Claude looked at 130 candidates next to their first matches and kept the ones where the matches were clear and varied (`build/openings.json`). The other works turn up only as matches. About 350 of them are never the match for a named detail or idea, so they appear only through color, brushwork, pose, artist, date, place or donor.
 
-**People.** Who is pictured comes only from the museum's titles, subject tags and alt text, searched for about 45 kinds of people (the patterns are in `build/roles.py`). Nothing is inferred from a face. The same detector then proposed one outline per person, 1,667 in all. Claude looked at every one, kept 694 and redrew 31 outlines by hand where the detector had picked the wrong figure. A missing label means nothing: the records don't name everyone. Some categories are broad. "A king or emperor" covers pharaohs and Mughal rulers, and includes the actor David Garrick as King Lear.
+**People.** Who is pictured comes only from the museum's titles, subject tags and alt text, searched for about 45 kinds of people (the patterns are in `build/roles.py`). Nothing is inferred from a face. The same detector then proposed one outline per person, 1,667 in all. Claude looked at every one, kept 688 and redrew 128 outlines by hand where the detector had picked the wrong figure or only part of it. A missing label means nothing: the records don't name everyone. Some categories are broad. "A king or emperor" covers pharaohs and Mughal rulers, and includes the actor David Garrick as King Lear.
+
+<a id="symbols"></a>**Saints, gods and symbols.** A title can say that a picture shows a knight, Death and the devil. It doesn't say which is which, and the detector sometimes guessed wrong. So Claude went through parts of ten out-of-copyright books on iconography, looked at 329 works whose titles or museum notes suggested a saint, god, spirit or symbol, and marked what it found in 187 of them by eye: 132 figures and 124 symbols (`build/iconography.py`). None of the books was read cover to cover. The saints' names come from the titles and the museum's notes or from attributes the books describe, such as Jerome's lion. The Buddha and bodhisattvas, which used to share a label, are now told apart by the museum's titles and by dress. A label needs at least three works.
+
+The books:
+
+- [Clara Erskine Clement, *A Handbook of Christian Symbols* (1886)](https://archive.org/details/handbookofchrist00wate): most of the section on symbols, pp. 1–23, and several saints
+- [Margaret Tabor, *The Saints in Art* (1908)](https://archive.org/details/saintsinartwitht00taborich): entries for the saints named here, and the index of emblems
+- [Anna Jameson, *Sacred and Legendary Art*](https://archive.org/details/sacredlegendarya01jameuoft): passages on Jerome, Mary Magdalene, George, Sebastian and the evangelists
+- [Anna Jameson, *Legends of the Madonna*](https://archive.org/details/legendsofmadonna00jameuoft): the passage on the three kings
+- [Elizabeth Haig, *The Floral Symbolism of the Great Masters* (1913)](https://archive.org/details/floralsymbolismo00haiguoft): passages on the lily and other flowers and fruit
+- [Adolphe Didron, *Christian Iconography*, vol. 2](https://archive.org/details/christianiconogr02didruoft): passages on the devil and Death
+- [Francis Douce, *The Dance of Death* (1833)](https://archive.org/details/danceofdeathexhi00holbuoft): passages on how Death is shown
+- [Alice Getty, *The Gods of Northern Buddhism* (1914)](https://archive.org/details/northernbuddhism00gettuoft): passages on Buddhas, bodhisattvas and hand positions
+- [T. A. Gopinatha Rao, *Elements of Hindu Iconography* (1914)](https://archive.org/details/cu31924071128825): passages on Shiva, Vishnu, Durga and Ganesha
+- [Henri Joly, *Legend in Japanese Art* (1908)](https://archive.org/details/legendinjapanese00jolyuoft): entries on ghosts and on symbols
+
+These books are more than a century old. Claude used them for who carries what, not for their opinions, and wrote the short explanations (`build/why.json`) in its own words. A symbol can mean different things in different places; the site gives only the most common meaning.
 
 **Choosing the match.** For each detail except faces, every other detail with the same word is scored:
 
@@ -31,7 +48,7 @@
 
 The top four are kept. The site uses the best one not already on your trail.
 
-**Faces.** A separate pass (`build/11_faces.py`) looks for faces with OpenCV's YuNet detector and adds masks, carvings and profiles that only OWLv2 found: 1,637 in all, of which Claude struck 60 by eye. Each is cropped with its hair and head covering, turned to black and white so paper color doesn't count, and compared with every other face by three models: DINOv2, SigLIP 2 and, at about a third of the weight, OpenCV's SFace. SFace was built for photographs and is less reliable on drawings. Faces turned at different angles are marked down. Likeness decides the match; century, department and how often a face has been used only break near-ties. Up to five faces per work are kept. This compares pictures of faces. It doesn't say who anyone is, or that two sitters are related.
+**Faces.** A separate pass (`build/11_faces.py`) looks for faces with OpenCV's YuNet detector and adds masks, carvings and profiles that only OWLv2 found: 1,650 in all, of which Claude struck 60 by eye. Each is cropped with its hair and head covering, turned to black and white so paper color doesn't count, and compared with every other face by three models: DINOv2, SigLIP 2 and, at about a third of the weight, OpenCV's SFace. SFace was built for photographs and is less reliable on drawings. Faces turned at different angles are marked down. Likeness decides the match; century, department and how often a face has been used only break near-ties. Up to five faces per work are kept. This compares pictures of faces. It doesn't say who anyone is, or that two sitters are related.
 
 **Ideas.** These group the museum's own subject tags: "city life," for example, is its "urban life" tag. The grouping is in `build/6_export.py`. Matches are random among works sharing the tag, with the same adjustments for department, century and artist. Nothing visual goes into them.
 

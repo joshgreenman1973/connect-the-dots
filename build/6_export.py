@@ -20,18 +20,18 @@ VAGUE={'hat':'top hat,bowler hat,straw hat,plumed hat,bonnet,turban,helmet','bir
 has=collections.defaultdict(set); [has[x['k']].add(x['l']) for x in c if json.dumps([x['k'],x['l'],x['b']]) not in bad]
 often=collections.Counter(l for v in has.values() for l in v); vague=lambda x:any(often[l]>=4 and l in has[x['k']] for l in VAGUE.get(x['l'],'').split(','))
 X=collections.defaultdict(list); n=collections.Counter()
-order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+.35*bool(c[i].get('th'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
+order=sorted(range(len(c)),key=lambda i:-(9*bool(c[i].get('who'))+5*bool(c[i].get('sy'))+.35*bool(c[i].get('th'))+c[i]['s']+min(.3,((c[i]['b'][2]-c[i]['b'][0])*(c[i]['b'][3]-c[i]['b'][1]))/(D[c[i]['k']]['w']*D[c[i]['k']]['h']))))
 for i in order:
     x=c[i]; k=x['k']
     if (x['l']=='face' and 'f' not in x) or vague(x) or json.dumps([k,x['l'],x['b']]) in bad or n[k,x['l']]>=(5 if x['l']=='face' else 3) or (n[k,x['l']]==0 and len({y['l'] for y in X[k]})>=12): continue
-    n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who')))
+    n[k,x['l']]+=1; X[k].append(dict(l=x['l'],q=i,who=x.get('who'),sy=x.get('sy')))
 for k,w in W.items():
     if k not in D: continue
     T={t.lower() for t in (w['subject_titles'] or [])}; h=[i for i,t in IDEAS.items() if T&set(t.split(','))]
     for i in h[:4]: X[k].append(dict(l=i,q=None))
 cnt=collections.defaultdict(set)
 for k,v in X.items(): [cnt[(y['l'],y['q'] is None)].add(k) for y in v]
-for k in list(X): X[k]=[y for y in X[k] if len(cnt[(y['l'],y['q'] is None)])>=(3 if y.get('who') else 4)]
+for k in list(X): X[k]=[y for y in X[k] if len(cnt[(y['l'],y['q'] is None)])>=(3 if y.get('who') or y.get('sy') else 4)]
 X={k:v for k,v in X.items() if v}; ex={k:len({y['l'] for y in v}) for k,v in X.items()}
 # a work with a single exit would trap people in one subject
 
@@ -67,6 +67,7 @@ for k,v in X.items():
     out[k]=r
 nd=sum(1 for v in X.values() for y in v if y['q'] is not None); who={y['l'] for v in X.values() for y in v if y.get('who')}; npeople=sum(1 for v in X.values() for y in v if y.get('who')); nd-=npeople; labels=sorted({y['l'] for v in X.values() for y in v if y['q'] is not None}-who); ideas={y['l'] for v in X.values() for y in v if y['q'] is None}
 how=open(B+'/build/how.html').read().format(works=f'{len(out):,}',details=f'{nd:,}',labels=len(labels),ideas=len(ideas),people=f'{npeople:,}',looked=f'{len(D):,}')
-json.dump({'works':out,'how':how},open(B+'/site/data.json','w'),ensure_ascii=False,separators=(',',':'))
+why=json.load(open(B+'/build/why.json')); lost=set(why)-{y['l'] for v in X.values() for y in v}; assert not lost,lost
+json.dump({'works':out,'how':how,'why':why},open(B+'/site/data.json','w'),ensure_ascii=False,separators=(',',':'))
 into=collections.Counter(str(t[0]) for v in X.values() for y in v for t in y['to'])
 print(len(out),'works',nd,'details',len(labels),'labels',len(ideas),'ideas; starts',sum('s' in r for r in out.values()),'; never reached',sum(k not in into for k in out),'; most reached',into.most_common(3),'; single exit',sum(ex[k]==1 for k in out)); print(os.path.getsize(B+'/site/data.json')//1024,'KB'); print(len(who),{l:len(cnt[(l,False)]) for l in who}); print({l:len(cnt[(l,True)]) for l in ideas})
