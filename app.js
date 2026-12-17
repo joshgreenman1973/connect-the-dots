@@ -16,7 +16,7 @@ function glide(from,to,ms,ease){const a=work.animate([{transform:from},{transfor
 /* a reference is a number (a named detail or idea), p3 (a figure), or c57 / b57 (a square, matched by color or brushwork) */
 const JOIN=[[5,6],[11,12],[5,11],[6,12],[5,7],[7,9],[6,8],[8,10],[11,13],[13,15],[12,14],[14,16]];
 let paint=null,order,paintReady=null,mode=null;
-const getPaint=()=>paintReady??=fetch('paint.bin?v=19').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{paint=new Uint8Array(b);let o=0;order=dataOrder.map(k=>{const w=W[k];w.o=o;o+=w.g[0]*w.g[1];return w});if(o*STEP!==paint.length)throw new Error('paint size')}).catch(e=>{paintReady=null;throw e});
+const getPaint=()=>paintReady??=fetch('paint.bin?v=20').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{paint=new Uint8Array(b);let o=0;order=dataOrder.map(k=>{const w=W[k];w.o=o;o+=w.g[0]*w.g[1];return w});if(o*STEP!==paint.length)throw new Error('paint size')}).catch(e=>{paintReady=null;throw e});
 const STEP=20;let dataOrder;
 const kind=w=>/Painting|Drawing/.test(w.y)?'paint':w.y==='Print'?'print':w.y==='Photograph'?'photo':'thing';
 const marks=w=>({paint:'brushwork',print:'line work',photo:'texture',thing:'surface'})[w.y==='Drawing and Watercolor'?'print':kind(w)];
@@ -24,7 +24,7 @@ function cell(w,i){const[c,r]=w.g;return[(i%c)/c,Math.floor(i/c)/r,1/c,1/r]}
 /* color.jpg holds a tiny copy of every picture, 64 squares along its long side. INK is the same thing in CIELAB plus how much each square differs from its neighbors. */
 const T=64,ACROSS=45,SW=T*ACROSS;let INK=null,RAW,inkReady=null;
 const half=x=>Math.max(1,Math.floor(x+.5)), fine=w=>w.c??=w.w>=w.h?[T,half(T*w.h/w.w)]:[half(T*w.w/w.h),T];
-const getInk=()=>inkReady??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='color.jpg?v=19'}).then(i=>{
+const getInk=()=>inkReady??=new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='color.jpg?v=20'}).then(i=>{
   dataOrder.forEach((k,n)=>W[k].k=n);const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);RAW=g.getImageData(0,0,c.width,c.height).data;
   const lin=Float32Array.from({length:256},(_,v)=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),cb=Float32Array.from({length:4097},(_,v)=>{v/=4096;return v>.008856?Math.cbrt(v):7.787*v+16/116}),P=new Float32Array(RAW.length);
   for(let q=0;q<RAW.length;q+=4){const R=lin[RAW[q]],G=lin[RAW[q+1]],B=lin[RAW[q+2]],x=cb[Math.min(4096,(.4124*R+.3576*G+.1805*B)/.9505*4096|0)],y=cb[Math.min(4096,(.2126*R+.7152*G+.0722*B)*4096|0)],z=cb[Math.min(4096,(.0193*R+.1192*G+.9505*B)/1.089*4096|0)];P[q]=116*y-16;P[q+1]=500*(x-y);P[q+2]=200*(y-z)}
@@ -228,6 +228,6 @@ $('more').onclick=async()=>{stop();const w=cur,B=$('factbody');B.textContent='';
   for(const[k,v]of[['Date',w.d],['Artist',w.ad],['Place',w.po],['Medium',w.md],['Size',w.dm],['Style',w.st],['Department',w.dp],['Where',w.gt?w.gt+', as of Dec. 15, 2026':''],['Credit',w.cl],['Number',w.rn]])if(v)dl.append(el('dt',k),el('dd',v));
   B.append(dl);const S=[...new Set(w.x.filter(d=>d.b&&WHY[d.l]).map(d=>d.l))];if(S.length){B.append(el('h3','What to look for'));const s=document.createElement('dl');s.className='signs';for(const l of S)s.append(el('dt',l.replace(/^(an?|the) /,'').replace(/^./,c=>c.toUpperCase())),el('dd',WHY[l]));B.append(s)}
   const box=document.createElement('div');B.append(box);const a=el('a','See it at the museum');a.href='https://www.artic.edu/artworks/'+w.id;a.target='_blank';a.rel='noopener';const p=el('p','');p.append(a);B.append(p);$('facts').showModal();$('facts').scrollTop=0;
-  try{notes??=await fetch('notes.json?v=19').then(r=>r.json());if(notes[w.id]&&cur===w){box.replaceChildren(...notes[w.id].map(t=>el('p',t)));const c=el('p','Text by the Art Institute of Chicago, licensed under ');c.className='src';const l=el('a','CC BY 4.0');l.href='https://creativecommons.org/licenses/by/4.0/';c.append(l,'.');box.append(c)}}catch{notes=undefined}};
+  try{notes??=await fetch('notes.json?v=20').then(r=>r.json());if(notes[w.id]&&cur===w){box.replaceChildren(...notes[w.id].map(t=>el('p',t)));const c=el('p','Text by the Art Institute of Chicago, licensed under ');c.className='src';const l=el('a','CC BY 4.0');l.href='https://creativecommons.org/licenses/by/4.0/';c.append(l,'.');box.append(c)}}catch{notes=undefined}};
 $('fclose').onclick=()=>$('facts').close();$('facts').onclick=e=>{if(e.target===$('facts'))$('facts').close()};
-fetch('data.json?v=19').then(r=>r.json()).then(d=>{W=d.works;WHY=d.why||{};dataOrder=d.order;for(const k in W)W[k].id=+k;$('howtext').innerHTML=d.how;if(!restore())random()}).catch(()=>{$('follow').textContent='The collection did not load. Reload to try again.'});
+fetch('data.json?v=20').then(r=>r.json()).then(d=>{W=d.works;WHY=d.why||{};dataOrder=d.order;for(const k in W)W[k].id=+k;$('howtext').innerHTML=d.how;if(!restore())random()}).catch(()=>{$('follow').textContent='The collection did not load. Reload to try again.'});
