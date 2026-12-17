@@ -2,7 +2,7 @@
 import json,os,re,collections,numpy as np,torch
 from PIL import Image
 from transformers import AutoModel,AutoProcessor,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); dev='mps'
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); dev='mps'
 D=json.load(open(B+'/det.json')); W={str(w['id']):w for w in json.load(open(B+'/works.json'))}
 MERGE={'parasol':'umbrella','horse head':'horse','ribbon bow':'ribbon','human face in profile':'profile','human ear':'ear','open book':'book','hand fan':'fan','drinking glass':'glass','smoking pipe':'pipe','church steeple':'steeple','braided hair':'braid','rowing boat':'rowboat','horse-drawn carriage':'carriage','ocean wave':'wave','buttons':'button','playing cards':'playing card','gloves':'glove'}
 VIS={v:k for k,v in MERGE.items() if v not in('umbrella','horse')}

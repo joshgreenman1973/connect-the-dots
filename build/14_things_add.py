@@ -2,7 +2,7 @@
 import json,os,numpy as np,torch
 from PIL import Image
 from transformers import AutoModel,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); c=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); assert len(c)==len(E['V'])
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); c=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); assert len(c)==len(E['V'])
 NEW={'lute':'lute or guitar','violin':'violin or cello','orange':'orange or lemon','seashell':'seashell or oyster'}; P=json.load(open(B+'/build/things_keep.json')); keep=[i for i,x in enumerate(c) if not x.get('th')]
 for x in c: x['l']=NEW.get(x['l'],x['l'])
 def iou(a,b): i=max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1])); return i/((a[2]-a[0])*(a[3]-a[1])+(b[2]-b[0])*(b[3]-b[1])-i+1e-6)

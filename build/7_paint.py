@@ -3,7 +3,7 @@ Surface = early layers of VGG-16 on a grayscale, contrast-normalized image, so c
 import json,os,numpy as np,torch
 from PIL import Image
 from torchvision.models import vgg16,VGG16_Weights
-B=os.path.expanduser('~/.vital-city/match-cut'); W=json.load(open(B+'/site/data.json'))['works']; N=14
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); W=json.load(open(B+'/site/data.json'))['works']; N=14
 net=vgg16(weights=VGG16_Weights.DEFAULT).features[:16].to('mps').eval()
 def lab(a):
     a=a/255.; a=np.where(a>.04045,((a+.055)/1.055)**2.4,a/12.92)

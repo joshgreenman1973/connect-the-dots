@@ -2,7 +2,7 @@
 import json,os,sys,numpy as np,torch
 from PIL import Image
 from transformers import AutoModel,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); sys.path.insert(0,B+'/build'); from iconography import FIG,SYM,CONV
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); sys.path.insert(0,B+'/build'); from iconography import FIG,SYM,CONV
 D=json.load(open(B+'/det.json')); K=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); assert len(K)==len(E['V'])
 keep=[i for i,x in enumerate(K) if not x.get('ic')]; add=[]
 for T in (FIG,SYM,CONV):

@@ -1,6 +1,6 @@
 """Choose where every detail and every idea leads, and write the site's data file."""
 import json,os,sys,collections,random,re,numpy as np
-B=os.path.expanduser('~/.vital-city/match-cut'); random.seed(7)
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); random.seed(7)
 W={str(w['id']):w for w in json.load(open(B+'/works.json'))}; D=json.load(open(B+'/det.json'))
 c=json.load(open(B+'/kept.json')); E=np.load(B+'/vis.npz'); V=E['V']; S=E['S']
 bad={json.dumps(x) for x in json.load(open(B+'/build/rejects.json'))}   # details struck by eye: [work, word, box]

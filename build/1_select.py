@@ -1,6 +1,6 @@
 """Pick ~2,000 public-domain works with images from the museum's own dataset, with a quota per type."""
 import duckdb, os, json
-B=os.path.expanduser('~/.vital-city/match-cut')
+B=os.path.expanduser('~/personal-projects/connect-the-dots')
 Q={'Painting':720,'Print':470,'Drawing and Watercolor':210,'Photograph':110,'Sculpture':150,'Vessel':70,'Ceramics':70,
 'Textile':80,'Armor':15,'Arms':20,'Religious/Ritual Object':20,'Funerary Object':20,'Miniature Painting':20,'Furniture':15,
 'Costume and Accessories':20,'Architectural fragment':15,'Decorative Arts':15,'Glass':15,'Book':10,'Metalwork':20}

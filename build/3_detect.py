@@ -3,7 +3,7 @@ import json,os,sys,time,torch
 from PIL import Image
 from transformers import Owlv2Processor, Owlv2ForObjectDetection
 from torchvision.ops import batched_nms
-B=os.path.expanduser('~/.vital-city/match-cut')
+B=os.path.expanduser('~/personal-projects/connect-the-dots')
 L=[x.strip() for x in """hand, foot, human ear, beard, braided hair, wing, skull, human face in profile, dog, cat, horse, horse head, bird, fish, lion, snake, cow, sheep, goat, monkey, elephant, butterfly, dragon, rabbit, deer, camel, owl, rooster, duck, swan, turtle, insect, seashell, frog, pig, peacock, lobster, donkey,
 hat, crown, helmet, umbrella, hand fan, open book, letter, mirror, candle, lantern, chair, bed, table, ladder, wheel, sailboat, rowing boat, anchor, sword, bow, bell, clock, basket, bottle, drinking glass, teapot, bowl, jug, vase, lute, violin, flute, drum, harp, mask, shoe, necklace, earring, smoking pipe, flag, ball, horse-drawn carriage, train, spear, shield, scissors, palette, globe, playing cards, knife, barrel, ribbon bow, halo, cross,
 sun, moon, tree, palm tree, flower, rose, apple, orange, grapes, lemon, pear, cloud, mountain, waterfall, ocean wave, fire, smoke, bridge, church steeple, tower, window, doorway, staircase, arch, column, fence, windmill, smokestack, haystack, tent, dome, well, fountain, baby, angel, skeleton, curtain, pillow, parasol, veil, gloves, buttons, coin""".replace('\n',' ').split(',')]

@@ -1,7 +1,7 @@
 """Keep a detail only if a second model, seeing the crop alone, also picks that word over every other word AND over the decoys."""
 import json,os,numpy as np,torch
 from transformers import AutoModel,AutoProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); c=json.load(open(B+'/crops.json')); S=np.load(B+'/emb.npz')['S']
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); c=json.load(open(B+'/crops.json')); S=np.load(B+'/emb.npz')['S']
 VIS={'ribbon':'ribbon bow','profile':'human face','ear':'human ear','book':'book','fan':'folding hand fan','glass':'drinking glass','pipe':'smoking pipe','steeple':'church steeple','braid':'braided hair','rowboat':'rowing boat','carriage':'horse-drawn carriage','wave':'ocean wave','bow':'bow and arrow','foot':'human foot','hand':'human hand','ball':'round ball to play with','angel':'winged angel','orange':'orange fruit','pillow':'pillow','button':'clothing button','glove':'leather glove','shoe':'shoe','column':'stone column','wing':'bird or angel wing','bell':'ringing bell','horse':'horse','baby':'baby','mask':'mask'}
 DEC='crowd of people,man standing,woman standing,seated figure,naked man,naked woman,group of figures,human leg,human arm,human torso,human shoulder,piece of cloth,dress,robe,sleeve,armor breastplate,building,wall,rock,grass,blurry dark shape,abstract brushstrokes,bare branches,bush,plate,statue,bust of a person,human hair,landscape,frame,gold ornament,stick,rope,handle of a vessel,saddle,church interior,ruins,cliff,hill,pot lid,box,stone carving,leaf,vegetable,peach,melon,strap,collar,scarf,buttocks,human knee,human neck,wood furniture,pattern,letters and writing'.split(',')
 labs=sorted({x['l'] for x in c}); txt=[VIS.get(l,l) for l in labs]+DEC

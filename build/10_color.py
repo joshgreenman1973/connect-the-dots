@@ -1,7 +1,7 @@
 """Pack a tiny copy of every picture (64 squares along the long side) into one image. The site reads colors from it."""
 import json,os,math,numpy as np
 from PIL import Image
-B=os.path.expanduser('~/.vital-city/match-cut'); J=json.load(open(B+'/site/data.json')); W=J['works']; N=64; C=45
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); J=json.load(open(B+'/site/data.json')); W=J['works']; N=64; C=45
 S=Image.new('RGB',(C*N,-(-len(W)//C)*N)); n=0
 for i,k in enumerate(J['order']):
     w=W[str(k)]; R=w['w']/w['h']; h=lambda x:max(1,math.floor(x+.5)); c,r=(N,h(N/R)) if R>=1 else (h(N*R),N); n+=c*r

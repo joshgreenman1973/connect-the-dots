@@ -2,7 +2,7 @@
 import json,os,time,torch,numpy as np
 from PIL import Image
 from transformers import Owlv2Processor,Owlv2ForObjectDetection
-B=os.path.expanduser('~/.vital-city/match-cut'); M='google/owlv2-base-patch16-ensemble'
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); M='google/owlv2-base-patch16-ensemble'
 Q=dict(x.split('=') if '=' in x else (x,x) for x in (y.strip() for y in """streetlight=street lamp|lamppost|gas streetlight on a pole
 bicycle=bicycle|tricycle
 carriage=horse-drawn carriage|stagecoach

@@ -1,6 +1,6 @@
 """Local preview. The museum's image server refuses localhost pages, so serve the downloaded 843px copies instead."""
 import http.server,json,os,re
-B=os.path.expanduser('~/.vital-city/match-cut'); M={w['image_id']:w['id'] for w in json.load(open(B+'/works.json'))}
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); M={w['image_id']:w['id'] for w in json.load(open(B+'/works.json'))}
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory=B+'/site',**k)
     def end_headers(s): s.send_header('Cache-Control','no-store'); super().end_headers()

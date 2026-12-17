@@ -2,7 +2,7 @@
 import json,os,torch
 from PIL import Image
 from transformers import AutoProcessor,RTDetrForObjectDetection,RTDetrImageProcessor,VitPoseForPoseEstimation
-B=os.path.expanduser('~/.vital-city/match-cut'); W=json.load(open(B+'/site/data.json'))['works']; dev='mps'
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); W=json.load(open(B+'/site/data.json'))['works']; dev='mps'
 f=B+'/pose.json'; O=json.load(open(f)) if os.path.exists(f) else {}
 D='PekingU/rtdetr_r50vd_coco_o365'; dp=RTDetrImageProcessor.from_pretrained(D); dm=RTDetrForObjectDetection.from_pretrained(D).to(dev).eval()
 V='usyd-community/vitpose-base-simple'; vp=AutoProcessor.from_pretrained(V); vm=VitPoseForPoseEstimation.from_pretrained(V).to(dev).eval()

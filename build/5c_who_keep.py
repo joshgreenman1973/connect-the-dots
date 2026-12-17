@@ -2,7 +2,7 @@
 import json,os,numpy as np,torch
 from PIL import Image
 from transformers import AutoModel,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); O=json.load(open(B+'/who.json')); K=json.load(open(B+'/kept.json')); I=[i for i,x in enumerate(K) if not x.get('who') and not x.get('ic')]; c=[K[i] for i in I]; E=np.load(B+'/vis.npz'); assert len(K)==len(E['V']); V,S=E['V'][I],E['S'][I]
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); O=json.load(open(B+'/who.json')); K=json.load(open(B+'/kept.json')); I=[i for i,x in enumerate(K) if not x.get('who') and not x.get('ic')]; c=[K[i] for i in I]; E=np.load(B+'/vis.npz'); assert len(K)==len(E['V']); V,S=E['V'][I],E['S'][I]
 no=set(json.load(open(B+'/build/who_rejects.json'))); box=json.load(open(B+'/build/who_boxes.json')) if os.path.exists(B+'/build/who_boxes.json') else {}
 NAME={'a king':'a king or emperor','a Hindu god':'a Hindu god or goddess','Bacchus':'Bacchus or a satyr','the devil':'the devil or a demon','a gambler':'a card or chess player'}
 NAMED=lambda r:NAME.get(r,r)

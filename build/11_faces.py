@@ -2,7 +2,7 @@
 import json,os,cv2,numpy as np,torch
 from PIL import Image
 from transformers import AutoModel,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); W=json.load(open(B+'/site/data.json'))['works']
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); W=json.load(open(B+'/site/data.json'))['works']
 det=cv2.FaceDetectorYN.create(B+'/facemodels/face_detection_yunet_2023mar.onnx','',(320,320),.72,.3,500); rec=cv2.FaceRecognizerSF.create(B+'/facemodels/face_recognition_sface_2021dec.onnx','')
 F=[];Q=[];crops=[]
 for k in W:

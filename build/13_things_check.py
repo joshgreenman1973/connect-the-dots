@@ -3,7 +3,7 @@ import json,os,sys,numpy as np,torch,collections
 from importlib import import_module
 from PIL import Image
 from transformers import AutoModel,AutoProcessor,AutoImageProcessor
-B=os.path.expanduser('~/.vital-city/match-cut'); sys.path.insert(0,B+'/build'); Q=import_module('12_things').Q
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); sys.path.insert(0,B+'/build'); Q=import_module('12_things').Q
 R=json.load(open(B+'/things_raw.json')); path=lambda k:next(p for p in(f'{B}/img/{k}.jpg',f'{B}/imgc/{k}.jpg') if os.path.exists(p))
 C=[]
 for k,v in R.items():

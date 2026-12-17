@@ -1,6 +1,6 @@
 """Add to the site's data: the museum's facts for each work, the paint grid, and pose matches. Run after 6, 7 and 8."""
 import json,os,re,collections,html,duckdb,numpy as np
-B=os.path.expanduser('~/.vital-city/match-cut'); J=json.load(open(B+'/site/data.json')); W=J['works']; G=json.load(open(B+'/grid.json'))
+B=os.path.expanduser('~/personal-projects/connect-the-dots'); J=json.load(open(B+'/site/data.json')); W=J['works']; G=json.load(open(B+'/grid.json'))
 assert set(G)==set(W),'paint grid is out of step: rerun 7_paint.py'
 W={k:W[k] for k in G}; J['works']=W   # same order as the paint file
 R=duckdb.sql(f"select id,artist_display ad,place_of_origin po,medium_display md,dimensions dm,credit_line cl,main_reference_number rn,gallery_title gt,is_on_view ov,description ds,artwork_type_title ty,department_title dp,style_title st,date_start d0,date_end d1,artist_id ai from '{B}/dl/artworks.parquet' where id in ({','.join(W)})").df()

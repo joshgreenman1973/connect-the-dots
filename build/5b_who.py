@@ -1,5 +1,5 @@
 """Find each person the museum's records name. The record says who is there; the detector only says where."""
-import sys,os,json,re,torch; B=os.path.expanduser('~/.vital-city/match-cut'); sys.path.insert(0,B+'/build')
+import sys,os,json,re,torch; B=os.path.expanduser('~/personal-projects/connect-the-dots'); sys.path.insert(0,B+'/build')
 from roles import WHO; from PIL import Image; from transformers import Owlv2Processor,Owlv2ForObjectDetection
 M='google/owlv2-base-patch16-ensemble'; p=Owlv2Processor.from_pretrained(M); m=Owlv2ForObjectDetection.from_pretrained(M).to('mps').eval()
 f=B+'/who.json'; O=json.load(open(f)) if os.path.exists(f) else {}
