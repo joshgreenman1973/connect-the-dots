@@ -62,11 +62,11 @@ dialog p{margin:0 0 12px}dl{display:grid;grid-template-columns:118px 1fr;gap:7px
 #box[open]{display:flex;flex-direction:column}#box::backdrop{background:rgba(0,0,0,.82)}
 #box .top{display:flex;justify-content:space-between;gap:20px;margin-bottom:14px}#box h2{font-size:34px;margin:0;color:var(--sun)}#boxsub{margin:4px 0 0;color:var(--dim);font-size:15px}#boxsub:empty{display:none}
 #box button{min-height:44px}#box .foot button,#boxclose,#box figcaption button{text-decoration:underline;text-underline-offset:4px}#box .foot button{color:var(--sun)}#box button:hover{color:var(--sun)}
-#boxbody{min-height:0;overflow-y:auto}
+#boxbody{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#55574f transparent}
 #boxbody.two{display:flex;justify-content:center;gap:8px}.two figure{flex:0 1 min(50%,60dvh);min-width:0}.two .crop{cursor:pointer}
 figcaption{padding-top:10px;font-size:15px}figcaption strong,figcaption span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}figcaption span{color:var(--dim)}
-#boxbody.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 20px;padding:2px}
-#boxbody.all button div{display:flex;gap:2px}#boxbody.all .crop{flex:1}#boxbody.all .here div{outline:2px solid var(--sun)}#boxbody.all button{min-width:0}#boxbody.all strong,#boxbody.all span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#boxbody.all strong{margin-top:6px}#boxbody.all span{color:var(--dim);font-size:14px}
+#boxbody.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));grid-auto-rows:max-content;gap:28px 24px;padding:2px;align-items:start}
+#boxbody.all button div{display:flex;gap:2px}#boxbody.all .facts{margin-top:4px}.facts>span{flex:1 1 0;min-width:0;padding-right:10px}.facts span span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}#boxbody.all .facts .n{color:var(--paper);-webkit-line-clamp:4;margin-bottom:2px}#boxbody.all .crop{flex:1}#boxbody.all .here div:first-child{outline:2px solid var(--sun)}#boxbody.all button{min-width:0}#boxbody.all strong{display:block;margin-top:8px;font-size:17px}#boxbody.all span{color:var(--dim);font-size:14px}
 #box .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 24px;margin-top:10px}.foot span{display:flex;gap:24px}
 .x{float:right;text-decoration:underline;text-underline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -89,13 +89,13 @@ figcaption{padding-top:10px;font-size:15px}figcaption strong,figcaption span{dis
  #tip{line-height:1.4;padding:4px 0 6px}
  #trail{padding:4px 16px calc(8px + env(safe-area-inset-bottom));height:calc(62px + env(safe-area-inset-bottom))}#trail .empty{font-size:14px;line-height:1.35}#trail{gap:12px}
  #box{width:100%;height:100dvh;max-height:none;margin:0;padding:8px 16px calc(6px + env(safe-area-inset-bottom))}#box h2{font-size:28px;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#box .top>div{min-width:0}#box .top{margin-bottom:4px}#boxclose{flex:none;align-self:start}#boxsub{margin:0}
- #boxbody{flex:1}.two{align-content:start;align-items:flex-start}#boxbody.two{gap:6px}.two figure{flex:1 1 50%}#boxbody.all{grid-template-columns:1fr 1fr;gap:12px 14px;align-content:start}#boxbody.all strong{font-size:15px}#boxbody.all span{font-size:13px}#box .foot{border:0;margin-top:4px}.foot span{gap:20px}
+ #boxbody{flex:1}.two{align-content:start;align-items:flex-start}#boxbody.two{gap:6px}.two figure{flex:1 1 50%}#boxbody.all{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:24px;align-content:start}#box .foot{border:0;margin-top:4px}.foot span{gap:20px}
  dialog:not(#box){padding:22px 20px}dl{grid-template-columns:92px 1fr}
 }
 @media(max-width:350px){header{gap:6px}h1{font-size:18px}nav{font-size:13px;gap:0}nav button{padding:0 6px}}
 @media(max-height:500px) and (orientation:landscape){
  body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}header{padding-top:0;padding-bottom:0}
  main{flex-direction:row}#stage{flex:1.35;min-width:0;margin-bottom:8px}#under{flex:1;max-height:none;min-width:0}#trail{display:none}
- #boxbody.two{justify-content:center}.two figure{flex:0 1 44dvh}#boxbody.all{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #boxbody.two{justify-content:center}.two figure{flex:0 1 44dvh}#boxbody.all{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
